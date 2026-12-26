@@ -63,6 +63,10 @@ button, [role=button] { cursor:pointer; -webkit-tap-highlight-color:transparent;
 .row.done button i { background:var(--ok); border-color:var(--ok); color:var(--card); }
 .row input { flex:1; min-width:0; height:48px; font-size:22px; }
 .row input::placeholder { color:var(--dim); opacity:.75; }
+.when { flex:none; width:82px; color:var(--dim); }
+.what { flex:1; min-width:0; font-size:22px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.more { flex:none; margin-left:10px; color:var(--dim); }
+.row.live .when { color:var(--gold); font-weight:700; }
 .row.done input { text-decoration:line-through; color:var(--dim); }
 
 @media (max-width:900px) {
@@ -177,6 +181,7 @@ function renderPlan() {
   var name = S.list, items = S[name], box = $('rows');
   box.textContent = '';
   [].forEach.call(document.querySelectorAll('.tabs button'), function (b) { b.className = b.dataset.list === name ? 'on' : ''; });
+  if (name === 'events' && S.calUrl) { renderCalendar(box); return; }
   [0, 1, 2].forEach(function (i) {
     var it = items[i] = items[i] || { text: '' }, row = el('div', 'row' + (it.done ? ' done' : ''));
     var tick = el('button'), dot = el('i', '', it.done ? '✓' : ''), input = el('input');
@@ -191,6 +196,31 @@ function renderPlan() {
   });
 }
 
+// Google Calendar: open the page once with #cal=<Apps Script URL>. The link is kept on this device only.
+var CAL = /^#cal=(https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec|off)$/.exec(location.hash);
+if (CAL) { S.calUrl = CAL[1] === 'off' ? '' : CAL[1]; S.cal = null; S.list = 'events'; save(); history.replaceState(null, '', location.pathname); }
+function renderCalendar(box) {
+  var now = Date.now(), c = S.cal && S.cal.day === dayStart(now) ? S.cal : null;
+  var list = c ? c.events.filter(function (e) { return e.allDay || e.end > now; }) : [];
+  if (!list.length) box.appendChild(el('div', 'row', c ? 'Nothing left today' : S.calError ? 'Calendar unavailable' : 'Loading calendar'));
+  list.slice(0, 3).forEach(function (e, i) {
+    var row = el('div', 'row' + (!e.allDay && e.start <= now ? ' live' : ''));
+    row.appendChild(el('span', 'when', e.allDay ? 'All day' : fmt(e.start)));
+    row.appendChild(el('span', 'what', e.title || 'Busy'));
+    if (i === 2 && list.length > 3) row.appendChild(el('span', 'more', '+' + (list.length - 3)));
+    box.appendChild(row);
+  });
+}
+function refreshCalendar() {
+  if (!S.calUrl) return;
+  var day = dayStart(Date.now());
+  getJson(S.calUrl).then(function (j) {
+    if (!Array.isArray(j)) throw new Error('unexpected reply');
+    S.cal = { day: day, events: j }; S.calError = false;
+  }).catch(function (e) { console.warn('calendar', e.message); S.calError = true; })
+    .then(function () { save(); if (S.list === 'events') renderPlan(); });
+}
+
 function newDay(day) { // unfinished priorities carry over; events and old ticks clear
   if (S.day === day) return;
   if (S.day) {
@@ -198,7 +228,7 @@ function newDay(day) { // unfinished priorities carry over; events and old ticks
     S.events = [];
   }
   Object.keys(S.prayed).forEach(function (k) { if (+k < day - 7 * DAY) delete S.prayed[k]; });
-  S.day = day; save(); renderPlan();
+  S.day = day; save(); renderPlan(); refreshCalendar();
 }
 
 function refsFor(day) { var n = Math.floor(day / DAY); return ['q' + VERSES[n % VERSES.length], 'h' + HADITH[n % HADITH.length]]; }
@@ -259,6 +289,7 @@ var tick = safe(function () {
   var p = prayerState(now), k = p.day + ':' + p.current;
   if (k !== lastPrayer) { renderPrayers(now); lastPrayer = k; }
   newDay(dayStart(now));
+  if (S.calUrl && S.list === 'events') renderPlan();
   if (m % 2 === 0) showing = 1 - showing;
   renderVerse();
 });
@@ -267,9 +298,9 @@ $('verse').onclick = function () { showing = 1 - showing; renderVerse(); };
 $('verse').onkeydown = function (e) { if (e.key === 'Enter') $('verse').onclick(); };
 [].forEach.call(document.querySelectorAll('.tabs button'), function (b) { b.onclick = function () { S.list = b.dataset.list; save(); renderPlan(); }; });
 
-[renderPlan, tick, renderWeather, refreshWeather, refreshTexts].forEach(function (f) { safe(f)(); });
+[renderPlan, tick, renderWeather, refreshWeather, refreshTexts, refreshCalendar].forEach(function (f) { safe(f)(); });
 setInterval(tick, 1000);
-setInterval(function () { refreshWeather(); refreshTexts(); }, 5 * MIN);
+setInterval(function () { refreshWeather(); refreshTexts(); refreshCalendar(); }, 5 * MIN);
 window.addEventListener('resize', safe(renderVerse));
 if (document.fonts) document.fonts.ready.then(safe(renderVerse));
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function (e) { console.warn('offline copy unavailable', e.message); });
