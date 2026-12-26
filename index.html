@@ -1,671 +1,278 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Wall Dashboard</title>
-<meta name="viewport" content="width=1024, initial-scale=1, maximum-scale=1, user-scalable=no">
+<link rel="stylesheet" href="fonts/amiri.css">
 <style>
-  :root {
-    --bg: #0a0c0f; --text: #eef1f5;
-    --clock-grad-1: #14181f; --clock-grad-2: #0d1014; --clock-border: #1f2430;
-    --ampm: #7fb3ff; --date: #aab2c0;
-    --card-bg: #13161c; --card-border: #1f2430; --card-h2: #9aa4b5;
-    --edit-btn: #556; --edit-btn-active: #9aa4b5; --synced: #4b5566;
-    --w-temp: #ffcf7a; --w-meta: #cfd6e2; --w-loc: #7f8aa0;
-    --cal-divider: #1c2029; --cal-text: #e4e8ef; --cal-time: #7fb3ff; --cal-empty: #5a6376;
-    --pill-on-bg: #2e7d4f; --pill-on-text: #c9f6dc; --pill-off-bg: #3a3f4a; --pill-off-text: #aab2c0;
-    --todo-check: #7fb3ff; --todo-done: #5a6376;
-    --input-bg: #0c0e12; --input-border: #232838;
-    --btn-bg: #26314a; --btn-text: #cfe0ff;
-    --prayer-label: #ffcf7a; --prayer-bar-bg: #1f2430; --prayer-bar-fill: #7fb3ff; --prayer-forbidden: #e06a5a;
-    --verse-arabic: #eef1f5; --verse-text: #cfd6e2; --verse-cite: #7f8aa0; --tab-off: #3a3f4a; --tab-on: #26314a;
-  }
-  body.light {
-    --bg: #f4f5f7; --text: #1c2029;
-    --clock-grad-1: #ffffff; --clock-grad-2: #e9ebef; --clock-border: #dadde3;
-    --ampm: #2f6fd6; --date: #5a6376;
-    --card-bg: #ffffff; --card-border: #dadde3; --card-h2: #6b7280;
-    --edit-btn: #aab2c0; --edit-btn-active: #5a6376; --synced: #9aa4b5;
-    --w-temp: #c97b1a; --w-meta: #3a3f4a; --w-loc: #6b7280;
-    --cal-divider: #e5e7eb; --cal-text: #1c2029; --cal-time: #2f6fd6; --cal-empty: #9aa4b5;
-    --pill-on-bg: #cdf0da; --pill-on-text: #1d6b41; --pill-off-bg: #e5e7eb; --pill-off-text: #5a6376;
-    --todo-check: #2f6fd6; --todo-done: #9aa4b5;
-    --input-bg: #f4f5f7; --input-border: #dadde3;
-    --btn-bg: #dbe6fb; --btn-text: #1a3a66;
-    --prayer-label: #c97b1a; --prayer-bar-bg: #e5e7eb; --prayer-bar-fill: #2f6fd6; --prayer-forbidden: #c0392b;
-    --verse-arabic: #1c2029; --verse-text: #3a3f4a; --verse-cite: #6b7280; --tab-off: #e5e7eb; --tab-on: #dbe6fb;
-  }
-  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
-  html, body {
-    margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
-    background: var(--bg); color: var(--text);
-    font-family: Tahoma, Geneva, Verdana, sans-serif;
-    transition: background 0.6s ease, color 0.6s ease;
-  }
-  .dash {
-    display: grid;
-    grid-template-columns: 38% 62%;
-    gap: 16px;
-    width: 100vw; height: 100vh;
-    padding: 16px;
-  }
-  .clock-card {
-    background: linear-gradient(160deg, var(--clock-grad-1), var(--clock-grad-2));
-    border-radius: 20px;
-    display: flex; flex-direction: column; justify-content: center; align-items: center;
-    padding: 12px;
-    border: 1px solid var(--clock-border);
-  }
-  #time {
-    font-family: Georgia, "Times New Roman", serif;
-    font-size: 5.4rem; font-weight: 700; letter-spacing: 1px; line-height: 1;
-    font-variant-numeric: tabular-nums;
-  }
-  #ampm { font-size: 1.6rem; font-weight: 600; color: var(--ampm); margin-left: 6px; }
-  #date { font-family: Georgia, "Times New Roman", serif; font-size: 1.5rem; color: var(--date); margin-top: 14px; text-align: center; }
-  .grid {
-    display: grid;
-    grid-template-rows: 1fr 1fr 1fr;
-    grid-template-columns: 1fr 1fr;
-    gap: 16px;
-  }
-  .card {
-    background: var(--card-bg);
-    border: 1px solid var(--card-border);
-    border-radius: 18px;
-    padding: 16px 18px;
-    display: flex; flex-direction: column;
-    overflow: hidden;
-    position: relative;
-    transition: background 0.6s ease, border-color 0.6s ease;
-  }
-  .card.wide { grid-column: 1 / 3; }
-  .card h2 {
-    font-family: Georgia, "Times New Roman", serif;
-    margin: 0 0 8px 0; font-size: 1.15rem; font-weight: 700;
-    display: flex; align-items: center; justify-content: space-between;
-    color: var(--card-h2); text-transform: uppercase; letter-spacing: 1.5px;
-  }
-  .edit-btn {
-    background: none; border: none; color: var(--edit-btn); font-size: 1.1rem; cursor: pointer; padding: 4px 8px;
-  }
-  .edit-btn:active { color: var(--edit-btn-active); }
-  .synced { font-size: 0.72rem; color: var(--synced); position: absolute; bottom: 10px; right: 16px; }
+/* Runs on Android WebView 70: no flexbox gap, flex buttons, clamp() or accent-color. */
+:root { --bg:#0b0e13; --card:#151a22; --line:#262d38; --text:#f4f1ea; --dim:#a9b0bc; --gold:#f0c674; --on:#1f3a2d; --ok:#7fd6a4; --warn:#f0907f; }
+body.light { --bg:#f3efe6; --card:#fffdf8; --line:#ddd5c5; --text:#1d2126; --dim:#59606b; --gold:#8a5a00; --on:#dcefe3; --ok:#1e7245; --warn:#a93a26; }
+* { box-sizing:border-box; margin:0; padding:0; }
+html, body { height:100%; }
+body { background:var(--bg); color:var(--text); font-family:'Amiri',serif; font-size:20px; line-height:1.3; overflow-x:hidden; }
+button, input { font:inherit; color:inherit; background:none; border:0; border-radius:0; -webkit-appearance:none; appearance:none; }
+button, [role=button] { cursor:pointer; -webkit-tap-highlight-color:transparent; }
+.ar { direction:rtl; unicode-bidi:isolate; }
+.dash { height:100vh; min-height:540px; padding:12px; display:grid; grid-gap:10px; grid-template-rows:146px 142px minmax(0,1fr); }
+.card { background:var(--card); border:1px solid var(--line); border-radius:16px; min-width:0; min-height:0; overflow:hidden; }
 
-  /* Weather */
-  .weather-body { display: flex; align-items: center; gap: 16px; flex: 1; }
-  .w-temp { font-family: Georgia, "Times New Roman", serif; font-size: 3.4rem; font-weight: 700; color: var(--w-temp); }
-  .w-meta { font-size: 1.15rem; color: var(--w-meta); line-height: 1.5; }
-  .w-loc { font-size: 1rem; color: var(--w-loc); }
+.top { display:grid; grid-template-columns:300px minmax(0,1fr) 300px; grid-gap:10px; min-height:0; }
+.clock { display:flex; align-items:center; justify-content:center; font-size:118px; font-weight:700; line-height:1; padding-top:14px; }
+.next { padding:8px 20px 0; text-align:center; position:relative; }
+.next .label { font-size:22px; color:var(--dim); }
+.next .label b { color:var(--gold); }
+.next .count { font-size:54px; font-weight:700; line-height:1.15; }
+.next .note { font-size:18px; color:var(--dim); min-height:24px; }
+.next .note.avoid { color:var(--warn); }
+.bar { position:absolute; left:0; right:0; bottom:0; height:6px; background:var(--line); }
+.bar i { display:block; height:100%; width:0; background:var(--gold); }
+.date { padding:6px 16px; text-align:center; display:flex; flex-direction:column; justify-content:center; }
+.hijri { display:block; width:100%; min-height:48px; }
+.hijri .ar { display:block; font-size:30px; font-weight:700; color:var(--gold); line-height:1.35; }
+.hijri .en { display:block; font-size:18px; color:var(--dim); line-height:1.2; }
+.greg { font-size:21px; }
+.weather { font-size:19px; color:var(--dim); white-space:nowrap; }
+.weather b { color:var(--text); }
 
-  /* Calendar */
-  .cal-list { list-style: none; margin: 0; padding: 0; overflow-y: auto; flex: 1; scrollbar-width: none; }
-  .cal-list::-webkit-scrollbar { width: 0; height: 0; }
-  .cal-list li {
-    font-size: 1.1rem; padding: 7px 0; border-bottom: 1px solid var(--cal-divider); color: var(--cal-text);
-    display: flex; gap: 10px;
-  }
-  .cal-list li:last-child { border-bottom: none; }
-  .cal-time { color: var(--cal-time); font-weight: 600; min-width: 68px; font-variant-numeric: tabular-nums; }
-  .cal-empty { color: var(--cal-empty); font-style: italic; font-size: 1rem; }
+.prayers { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); grid-gap:10px; min-height:0; }
+.p { text-align:center; padding:4px 6px; }
+.p .ar { display:block; font-size:28px; line-height:1.4; }
+.p .t { display:block; font-size:42px; font-weight:700; line-height:1.05; padding-top:4px; }
+.p .en { display:block; font-size:19px; color:var(--dim); }
+.p.now { border-color:var(--gold); box-shadow:inset 0 0 0 1px var(--gold); }
+.p.now .ar { color:var(--gold); }
+.p.done { background:var(--on); }
+.p.done .en { color:var(--ok); }
 
-  /* Status / Todo */
-  .status-row { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; font-size: 1.05rem; }
-  .pill {
-    border: none; border-radius: 20px; padding: 5px 14px; font-size: 0.9rem; font-weight: 700; cursor: pointer;
-  }
-  .pill.on { background: var(--pill-on-bg); color: var(--pill-on-text); }
-  .pill.off { background: var(--pill-off-bg); color: var(--pill-off-text); }
-  .todo-list { list-style: none; margin: 6px 0 0 0; padding: 0; overflow-y: auto; flex: 1; scrollbar-width: none; }
-  .todo-list::-webkit-scrollbar { width: 0; height: 0; }
-  .todo-list li { display: flex; align-items: center; gap: 10px; font-size: 1.05rem; padding: 5px 0; }
-  .todo-list input[type=checkbox] { width: 20px; height: 20px; accent-color: var(--todo-check); }
-  .todo-list li.done span { text-decoration: line-through; color: var(--todo-done); }
-  .todo-add { display: flex; gap: 6px; margin-top: 8px; }
-  .todo-add input {
-    flex: 1; background: var(--input-bg); border: 1px solid var(--input-border); color: var(--text);
-    border-radius: 8px; padding: 6px 10px; font-size: 1rem;
-  }
-  .todo-add button {
-    background: var(--btn-bg); color: var(--btn-text); border: none; border-radius: 8px; padding: 0 14px; font-size: 1.1rem; cursor: pointer;
-  }
+.low { display:grid; grid-template-columns:minmax(0,1.45fr) minmax(0,1fr); grid-gap:10px; min-height:0; }
+.verse { padding:8px 22px; text-align:center; display:flex; flex-direction:column; }
+.verse .body { flex:1; min-height:0; overflow:hidden; }
+.verse .ar { font-size:1.6em; line-height:1.75; }
+.verse .tr { font-size:1em; line-height:1.3; margin-top:4px; }
+.verse .cite { font-size:18px; color:var(--gold); }
+.plan { padding:4px 16px 6px; display:flex; flex-direction:column; }
+.tabs { display:flex; }
+.tabs button { height:48px; margin-right:22px; font-size:21px; color:var(--dim); border-bottom:2px solid transparent; }
+.tabs button.on { color:var(--text); font-weight:700; border-color:var(--gold); }
+.rows { flex:1; display:flex; flex-direction:column; }
+.row { flex:1; display:flex; align-items:center; min-height:48px; border-top:1px solid var(--line); }
+.row button { width:48px; height:48px; margin-left:-12px; flex:none; }
+.row button i { display:block; margin:0 auto; width:26px; height:26px; border:2px solid var(--dim); border-radius:50%; font-style:normal; font-size:18px; line-height:24px; text-align:center; }
+.row.done button i { background:var(--ok); border-color:var(--ok); color:var(--card); }
+.row input { flex:1; min-width:0; height:48px; font-size:22px; }
+.row input::placeholder { color:var(--dim); opacity:.75; }
+.row.done input { text-decoration:line-through; color:var(--dim); }
 
-  /* Prayer */
-  .prayer-body { display: flex; flex-direction: column; flex: 1; justify-content: center; gap: 6px; }
-  .prayer-period { font-family: Georgia, "Times New Roman", serif; font-size: 1.8rem; font-weight: 700; color: var(--prayer-label); line-height: 1; }
-  .prayer-forbidden-tag { font-size: 0.75rem; color: var(--prayer-forbidden); font-weight: 700; margin-left: 8px; text-transform: uppercase; }
-  .prayer-next { font-size: 0.95rem; color: var(--w-meta); }
-  .prayer-bar-track { height: 6px; border-radius: 4px; background: var(--prayer-bar-bg); margin-top: 6px; overflow: hidden; }
-  .prayer-bar-fill { height: 100%; background: var(--prayer-bar-fill); border-radius: 4px; }
-  .prayer-times { display: flex; justify-content: space-between; margin-top: 10px; font-size: 0.82rem; color: var(--w-loc); }
-  .prayer-times span.now { color: var(--prayer-label); font-weight: 700; }
-
-  /* Verse / Hadith */
-  .verse-tabs { display: flex; gap: 6px; }
-  .verse-tabs button {
-    border: none; border-radius: 10px; padding: 3px 10px; font-size: 0.78rem; font-weight: 700; cursor: pointer;
-    background: var(--tab-off); color: var(--w-loc);
-  }
-  .verse-tabs button.active { background: var(--tab-on); color: var(--prayer-label); }
-  .verse-arabic { font-size: 1.3rem; color: var(--verse-arabic); line-height: 1.6; direction: rtl; text-align: right; }
-  .verse-text { font-size: 0.95rem; color: var(--verse-text); margin-top: 6px; line-height: 1.4; overflow-y: auto; flex: 1; scrollbar-width: none; }
-  .verse-text::-webkit-scrollbar { width: 0; height: 0; }
-  .verse-cite { font-size: 0.78rem; color: var(--verse-cite); margin-top: 6px; }
-
-  /* Edit overlay */
-  .editor { display: none; flex-direction: column; gap: 8px; flex: 1; }
-  .editor.open { display: flex; }
-  .editor input, .editor textarea {
-    background: var(--input-bg); border: 1px solid var(--input-border); color: var(--text);
-    border-radius: 8px; padding: 8px 10px; font-size: 1rem; font-family: inherit; resize: none;
-  }
-  .editor textarea { flex: 1; }
-  .editor .row { display: flex; gap: 8px; }
-  .editor .row input { flex: 1; min-width: 0; }
-  .editor-save { align-self: flex-end; background: var(--btn-bg); color: var(--btn-text); border: none; border-radius: 8px; padding: 8px 16px; font-size: 1rem; cursor: pointer; }
-  .body-view { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
-  .hidden { display: none !important; }
+@media (max-width:900px) {
+  .dash { height:auto; min-height:100vh; grid-template-rows:auto; align-content:start; }
+  .top { grid-template-columns:minmax(0,1fr) minmax(0,1fr); }
+  .top > * { min-height:140px; }
+  .next { grid-column:1 / -1; grid-row:1; padding-bottom:14px; }
+  .clock { font-size:84px; }
+  .low { grid-template-columns:minmax(0,1fr); }
+  .p .t { font-size:34px; }
+  .verse { height:320px; }
+}
+@media (max-width:560px) {
+  .clock { font-size:58px; }
+  .date { padding:6px; }
+  .hijri .ar { font-size:24px; }
+  .greg, .weather { font-size:16px; white-space:normal; }
+  .prayers { grid-template-columns:minmax(0,1fr); }
+  .p { display:grid; grid-template-columns:1fr 1fr 1fr; align-items:center; min-height:56px; padding:0 14px; }
+  .p .t { font-size:30px; }
+}
 </style>
 </head>
 <body>
-<div class="dash">
-
-  <div class="clock-card">
-    <div><span id="time">--:--</span><span id="ampm"></span></div>
-    <div id="date">Loading...</div>
-  </div>
-
-  <div class="grid">
-
-    <div class="card" id="weatherCard">
-      <h2>Weather <button class="edit-btn" data-edit="weather">&#9998;</button></h2>
-      <div class="body-view" id="weatherView">
-        <div class="weather-body">
-          <div class="w-temp" id="wTemp">--&deg;</div>
-          <div class="w-meta">
-            <div id="wCond">Set weather &rarr;</div>
-            <div class="w-loc" id="wLoc"></div>
-          </div>
-        </div>
-      </div>
-      <div class="editor" id="weatherEditor">
-        <div class="row">
-          <input id="inTemp" placeholder="Temp (e.g. 72F)">
-          <input id="inCond" placeholder="Condition (e.g. Sunny)">
-        </div>
-        <input id="inLoc" placeholder="Location">
-        <button class="editor-save" data-save="weather">Save</button>
-      </div>
-      <div class="synced" id="wSync"></div>
+<main class="dash">
+  <section class="top">
+    <div class="card clock" id="clock"></div>
+    <div class="card next">
+      <div class="label">Next: <b id="nextName"></b></div>
+      <div class="count" id="count"></div>
+      <div class="note" id="note"></div>
+      <div class="bar"><i id="bar"></i></div>
     </div>
-
-    <div class="card" id="calCard">
-      <h2>Today's Events <button class="edit-btn" data-edit="cal">&#9998;</button></h2>
-      <div class="body-view" id="calView">
-        <ul class="cal-list" id="calList"></ul>
-      </div>
-      <div class="editor" id="calEditor">
-        <textarea id="inCal" placeholder="One per line: 9:00 AM Standup"></textarea>
-        <button class="editor-save" data-save="cal">Save</button>
-      </div>
-      <div class="synced" id="calSync"></div>
+    <div class="card date">
+      <button class="hijri" id="hijri" title="Tap to adjust by a day for moon sighting"><span class="ar" id="hijriAr" lang="ar"></span><span class="en" id="hijriEn"></span></button>
+      <div class="greg" id="greg"></div>
+      <div class="weather" id="weather"></div>
     </div>
-
-    <div class="card" id="prayerCard">
-      <h2>Prayer <button class="edit-btn" data-edit="prayer">&#9998;</button></h2>
-      <div class="body-view" id="prayerView">
-        <div class="prayer-body">
-          <div><span class="prayer-period" id="prayerPeriod">--</span><span class="prayer-forbidden-tag hidden" id="prayerForbidden">Disliked time</span></div>
-          <div class="prayer-next" id="prayerNext">Set your location &rarr;</div>
-          <div class="prayer-bar-track"><div class="prayer-bar-fill" id="prayerBarFill" style="width:0%"></div></div>
-          <div class="prayer-times" id="prayerTimes"></div>
-        </div>
-      </div>
-      <div class="editor" id="prayerEditor">
-        <div class="row">
-          <input id="inLat" placeholder="Latitude (e.g. 51.5074)">
-          <input id="inLng" placeholder="Longitude (e.g. -0.1278)">
-        </div>
-        <button class="editor-save" data-save="prayer">Save</button>
-      </div>
-      <div class="synced" id="prayerSync"></div>
+  </section>
+  <section class="prayers" id="prayers" aria-label="Today's prayers. Tap one once you have prayed it"></section>
+  <section class="low">
+    <div class="card verse" id="verse" role="button" tabindex="0" title="Tap to switch between verse and hadith">
+      <div class="body" id="verseBody"><div class="ar" id="verseAr" lang="ar"></div><div class="tr" id="verseEn"></div></div>
+      <div class="cite" id="verseCite"></div>
     </div>
-
-    <div class="card" id="verseCard">
-      <h2>Verse &amp; Hadith
-        <span class="verse-tabs">
-          <button data-tab="verse" class="active">Verse</button>
-          <button data-tab="hadith">Hadith</button>
-        </span>
-      </h2>
-      <div class="body-view" id="verseView">
-        <div class="verse-arabic" id="verseArabic">Loading...</div>
-        <div class="verse-text" id="verseText"></div>
-        <div class="verse-cite" id="verseCite"></div>
-      </div>
-      <div class="synced" id="verseSync"></div>
+    <div class="card plan">
+      <div class="tabs"><button data-list="priorities">Priorities</button><button data-list="events">Today’s events</button></div>
+      <div class="rows" id="rows"></div>
     </div>
-
-    <div class="card wide" id="statusCard">
-      <h2>Status &amp; To&#8209;Do</h2>
-      <div class="body-view" style="flex-direction:row; gap:24px;">
-        <div style="flex:1; min-width:0;">
-          <div class="status-row"><span>Front Door</span><button class="pill" data-toggle="door">--</button></div>
-          <div class="status-row"><span>Lights</span><button class="pill" data-toggle="lights">--</button></div>
-          <div class="status-row"><span>Thermostat</span><button class="pill" data-toggle="thermo">--</button></div>
-        </div>
-        <div style="flex:1.4; min-width:0; display:flex; flex-direction:column;">
-          <ul class="todo-list" id="todoList"></ul>
-          <div class="todo-add">
-            <input id="todoInput" placeholder="Add a task...">
-            <button id="todoAdd">+</button>
-          </div>
-        </div>
-      </div>
-      <div class="synced" id="statusSync"></div>
-    </div>
-
-  </div>
-</div>
-
+  </section>
+</main>
+<script src="timetable.js"></script>
+<script src="logic.js"></script>
 <script>
-const $ = id => document.getElementById(id);
-const KEY = 'wallDashboard.v1';
+'use strict';
+var $ = function (id) { return document.getElementById(id); };
+var KEY = 'wallDashboard.v2';
 
-function load() {
-  try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; }
+// Curated references; the text comes from ummahapi.com and is kept for offline use.
+var VERSES = ['2:45','2:152','2:153','2:201','3:139','3:200','13:28','14:40','16:97','16:128','20:14','25:74','29:69','33:41','40:60','47:7','50:16','51:56','55:60','59:18','94:5','94:6'];
+var HADITH = [13, 2072, 2320, 5027, 6114, 6405, 6406, 6412, 6464, 7376]; // Sahih al-Bukhari, short enough to read across a room
+
+function load(k) { try { return JSON.parse(localStorage.getItem(k)) || {}; } catch (e) { return {}; } }
+var S = load(KEY);
+S.prayed = S.prayed || {}; S.texts = S.texts || {}; S.adj = S.adj || 0; S.list = S.list || 'priorities';
+if (!S.priorities) { // first run: bring over anything the old version held, minus its sample entries
+  var old = load('wallDashboard.v1');
+  S.priorities = (old.todos || []).filter(function (t) { return t && !t.done && ['Walk the dog', 'Water plants'].indexOf(t.text) < 0; }).slice(0, 3);
+  S.events = (old.cal || []).filter(function (t) { return typeof t === 'string' && t.indexOf('Tap the pencil') < 0; }).slice(0, 3).map(function (t) { return { text: t }; });
 }
-function save(state) {
-  localStorage.setItem(KEY, JSON.stringify(state));
-}
-let state = Object.assign({
-  weather: { temp: '72°', cond: 'Partly cloudy', loc: 'Set your location' },
-  cal: ['Tap the pencil to add today\'s events'],
-  todos: [{ text: 'Walk the dog', done: false }, { text: 'Water plants', done: false }],
-  status: { door: false, lights: true, thermo: true },
-  prayerLoc: null, // {lat, lng}
-  prayerCache: null, // {date, lat, lng, timings}
-  verseHadithCache: null, // {date, verse, hadith}
-}, load());
+S.events = S.events || [];
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
 
-function persist() { save(state); renderSyncStamps(); }
+function set(id, text) { if ($(id).textContent !== text) $(id).textContent = text; }
+function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; }
 
-// ---- Day/night theme ----
-function applyTheme() {
-  const h = new Date().getHours();
-  document.body.classList.toggle('light', h >= 7 && h < 19);
-}
-
-// ---- Clock ----
-function tickClock() {
-  const now = new Date();
-  let h = now.getHours();
-  const ampm = h >= 12 ? 'PM' : 'AM';
-  h = h % 12 || 12;
-  const m = String(now.getMinutes()).padStart(2, '0');
-  $('time').textContent = h + ':' + m;
-  $('ampm').textContent = ampm;
-  $('date').textContent = now.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' });
+function renderTime(now) {
+  var d = london(now), p = prayerState(now), left = Math.ceil((p.nextAt - now) / MIN), h = Math.floor(left / 60);
+  set('clock', fmt(now));
+  set('greg', d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }));
+  set('nextName', PRAYERS[p.next].en + ' at ' + fmt(p.nextAt));
+  set('count', (h ? h + 'h ' : '') + (left % 60) + 'm');
+  set('note', p.avoid ? 'Disliked time for voluntary prayer' : p.current === 0 ? 'Fajr ends at sunrise, ' + fmt(p.sunrise) :
+    d.getUTCFullYear() > TIMES_YEAR ? 'Using the ' + TIMES_YEAR + ' mosque timetable' : 'London Central Mosque');
+  $('note').className = 'note' + (p.avoid ? ' avoid' : '');
+  $('bar').style.width = 100 * (now - p.from) / (p.nextAt - p.from) + '%';
+  var hj = hijri(now, S.adj), adj = S.adj ? ' (' + (S.adj > 0 ? '+1' : '−1') + ' day)' : '';
+  set('hijriAr', hj ? arDigits(hj.d) + ' ' + MONTHS[hj.m - 1][1] + ' ' + arDigits(hj.y) : '');
+  set('hijriEn', hj ? hj.d + ' ' + MONTHS[hj.m - 1][0] + ' ' + hj.y + adj : 'Hijri dates need the new timetable');
+  document.body.className = isDaytime(now) ? 'light' : '';
 }
 
-// ---- Weather ----
+function renderPrayers(now) {
+  var p = prayerState(now), done = S.prayed[p.day] || {}, box = $('prayers');
+  box.textContent = '';
+  PRAYERS.forEach(function (pr, i) {
+    var b = el('button', 'card p' + (i === p.current ? ' now' : '') + (done[i] ? ' done' : ''));
+    var ar = el('span', 'ar', pr.ar); ar.lang = 'ar';
+    b.appendChild(ar); b.appendChild(el('span', 't', fmt(p.starts[i])));
+    b.appendChild(el('span', 'en', pr.en + (done[i] ? ' ✓' : '')));
+    b.setAttribute('aria-pressed', !!done[i]);
+    b.onclick = function () {
+      if (Date.now() < p.starts[i]) return; // not due yet
+      var d = S.prayed[p.day] = S.prayed[p.day] || {};
+      d[i] = !d[i]; save(); renderPrayers(Date.now());
+    };
+    box.appendChild(b);
+  });
+}
+
+function renderPlan() {
+  var name = S.list, items = S[name], box = $('rows');
+  box.textContent = '';
+  [].forEach.call(document.querySelectorAll('.tabs button'), function (b) { b.className = b.dataset.list === name ? 'on' : ''; });
+  [0, 1, 2].forEach(function (i) {
+    var it = items[i] = items[i] || { text: '' }, row = el('div', 'row' + (it.done ? ' done' : ''));
+    var tick = el('button'), dot = el('i', '', it.done ? '✓' : ''), input = el('input');
+    tick.setAttribute('aria-label', 'Mark item ' + (i + 1) + ' done'); tick.appendChild(dot);
+    tick.onclick = function () { if (it.text) { it.done = !it.done; save(); renderPlan(); } };
+    input.value = it.text; input.maxLength = 60;
+    input.placeholder = name === 'events' ? 'Add an event' : 'Priority ' + (i + 1);
+    input.setAttribute('aria-label', input.placeholder);
+    input.oninput = function () { it.text = input.value; if (!it.text) it.done = false; save(); };
+    input.onkeydown = function (e) { if (e.key === 'Enter') input.blur(); };
+    row.appendChild(tick); row.appendChild(input); box.appendChild(row);
+  });
+}
+
+function newDay(day) { // unfinished priorities carry over; events and old ticks clear
+  if (S.day === day) return;
+  if (S.day) {
+    S.priorities = S.priorities.filter(function (t) { return t && t.text && !t.done; });
+    S.events = [];
+  }
+  Object.keys(S.prayed).forEach(function (k) { if (+k < day - 7 * DAY) delete S.prayed[k]; });
+  S.day = day; save(); renderPlan();
+}
+
+function refsFor(day) { var n = Math.floor(day / DAY); return ['q' + VERSES[n % VERSES.length], 'h' + HADITH[n % HADITH.length]]; }
+function getJson(url) { return fetch(url).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }); }
+function fetchText(ref) {
+  var id = ref.slice(1), v = id.split(':');
+  if (ref[0] === 'q') return getJson('https://ummahapi.com/api/quran/surah/' + v[0] + '/ayah/' + v[1]).then(function (j) {
+    var x = j.data.verse;
+    if (x.verse_key !== id) throw new Error('wrong verse');
+    return { ar: x.arabic, en: x.translations.sahih_international, cite: 'Quran ' + id + ' · ' + j.data.surah.name_english };
+  });
+  return getJson('https://ummahapi.com/api/hadith/bukhari/' + id).then(function (j) {
+    var x = j.data, ar = /"([^"]+)"/.exec(x.arabic), en = /said[,:]?\s*["“]([\s\S]+)$/.exec(x.english);
+    if (String(x.hadithnumber) !== id || x.grade !== 'Sahih' || !ar || !en) throw new Error('unexpected hadith');
+    return { ar: ar[1].replace(/[\u200e\u200f]/g, '').trim(), en: en[1].replace(/["”.\s]+$/, '') + '.', cite: 'Sahih al-Bukhari ' + id };
+  });
+}
+function refreshTexts() { // today plus six days ahead, so a Wi-Fi outage doesn't empty the card
+  var want = [], day = dayStart(Date.now());
+  for (var i = 0; i < 7; i++) want = want.concat(refsFor(day + i * DAY));
+  want.filter(function (r, i) { return !S.texts[r] && want.indexOf(r) === i; }).reduce(function (chain, r) {
+    return chain.then(function () { return fetchText(r); }).then(function (t) { S.texts[r] = t; save(); renderVerse(); })
+      .catch(function (e) { console.warn(r, e.message); });
+  }, Promise.resolve());
+}
+var showing = 0;
+function renderVerse() {
+  var refs = refsFor(dayStart(Date.now())), kind = refs[showing][0];
+  var t = S.texts[refs[showing]] || S.texts[Object.keys(S.texts).filter(function (k) { return k[0] === kind; })[0]];
+  set('verseAr', t ? t.ar : ''); set('verseEn', t ? t.en : 'The verse and hadith will appear once Wi-Fi is back.'); set('verseCite', t ? t.cite : '');
+  var b = $('verseBody'), size = 23;
+  b.style.paddingTop = 0;
+  do { b.style.fontSize = size + 'px'; } while (b.scrollHeight > b.clientHeight && --size >= 15);
+  b.style.paddingTop = Math.max(0, Math.floor((b.clientHeight - $('verseAr').offsetHeight - $('verseEn').offsetHeight - 12) / 2)) + 'px';
+}
+
+var SKY = { 0:'Clear', 1:'Mostly clear', 2:'Partly cloudy', 3:'Cloudy', 45:'Fog', 48:'Fog', 51:'Drizzle', 53:'Drizzle', 55:'Drizzle', 56:'Freezing drizzle', 57:'Freezing drizzle',
+  61:'Light rain', 63:'Rain', 65:'Heavy rain', 66:'Freezing rain', 67:'Freezing rain', 71:'Light snow', 73:'Snow', 75:'Heavy snow', 77:'Snow', 80:'Showers', 81:'Showers', 82:'Heavy showers', 85:'Snow showers', 86:'Snow showers', 95:'Thunderstorm', 96:'Thunderstorm', 99:'Thunderstorm' };
+function refreshWeather() {
+  getJson('https://api.open-meteo.com/v1/forecast?latitude=51.5074&longitude=-0.1278&current=temperature_2m,weather_code').then(function (j) {
+    S.weather = { t: Math.round(j.current.temperature_2m), c: j.current.weather_code, at: Date.now() }; save(); renderWeather();
+  }).catch(function (e) { console.warn('weather', e.message); renderWeather(); });
+}
 function renderWeather() {
-  $('wTemp').textContent = state.weather.temp;
-  $('wCond').textContent = state.weather.cond;
-  $('wLoc').textContent = state.weather.loc;
+  var w = S.weather, box = $('weather'), age = w ? Date.now() - w.at : Infinity;
+  box.textContent = '';
+  if (age > 6 * 60 * MIN) { box.textContent = 'Weather unavailable'; return; }
+  box.appendChild(el('b', '', w.t + '°C')); box.appendChild(document.createTextNode(' ' + (SKY[w.c] || '') + (age > 60 * MIN ? ' at ' + fmt(w.at) : '')));
 }
 
-// ---- Calendar ----
-function renderCal() {
-  const list = $('calList');
-  list.innerHTML = '';
-  if (!state.cal.length) {
-    const li = document.createElement('li');
-    li.className = 'cal-empty';
-    li.textContent = 'No events today';
-    list.appendChild(li);
-    return;
-  }
-  state.cal.forEach(function(line) {
-    const li = document.createElement('li');
-    const match = line.match(/^(\s*\d{1,2}(:\d{2})?\s*[AaPp][Mm]?\s*)(.*)$/);
-    if (match) {
-      const t = document.createElement('span');
-      t.className = 'cal-time';
-      t.textContent = match[1].trim();
-      const rest = document.createElement('span');
-      rest.textContent = match[3].trim();
-      li.appendChild(t);
-      li.appendChild(rest);
-    } else {
-      li.textContent = line;
-    }
-    list.appendChild(li);
-  });
-}
-
-// ---- Status pills ----
-function renderStatus() {
-  document.querySelectorAll('[data-toggle]').forEach(function(btn) {
-    const key = btn.getAttribute('data-toggle');
-    const on = !!state.status[key];
-    btn.textContent = on ? 'ON' : 'OFF';
-    btn.className = 'pill ' + (on ? 'on' : 'off');
-  });
-}
-
-// ---- Todo ----
-function renderTodo() {
-  const list = $('todoList');
-  list.innerHTML = '';
-  state.todos.forEach(function(item, i) {
-    const li = document.createElement('li');
-    if (item.done) li.className = 'done';
-    const cb = document.createElement('input');
-    cb.type = 'checkbox';
-    cb.checked = item.done;
-    cb.addEventListener('change', function() {
-      state.todos[i].done = cb.checked;
-      persist();
-      renderTodo();
-    });
-    const span = document.createElement('span');
-    span.textContent = item.text;
-    span.style.flex = '1';
-    span.addEventListener('click', function() {
-      state.todos.splice(i, 1);
-      persist();
-      renderTodo();
-    });
-    li.appendChild(cb);
-    li.appendChild(span);
-    list.appendChild(li);
-  });
-}
-
-// ---- Prayer times ----
-const F20 = 20 * 60 * 1000;
-function parseHHMM(hhmm, base) {
-  const p = hhmm.split(':');
-  const d = new Date(base);
-  d.setHours(parseInt(p[0], 10), parseInt(p[1], 10), 0, 0);
-  return d;
-}
-function getPeriod(c, now) {
-  const t = now.getTime();
-  const fajr = c.fajr.getTime(), rise = c.sunrise.getTime(), dhuhr = c.dhuhr.getTime(),
-        asr = c.asr.getTime(), magh = c.maghrib.getTime(), isha = c.isha.getTime();
-  if (t < fajr) return { l: 'Layl', f: false };
-  if (t < rise) return { l: 'Fajr', f: false };
-  if (t < rise + F20) return { l: 'Shuruq', f: true };
-  if (t < dhuhr - 3 * 60000) return { l: 'Duha', f: false };
-  if (t < dhuhr) return { l: 'Istiwa', f: true };
-  if (t < asr) return { l: 'Dhuhr', f: false };
-  if (t < magh - F20) return { l: 'Asr', f: false };
-  if (t < magh) return { l: 'Ghurub', f: true };
-  if (t < isha) return { l: 'Maghrib', f: false };
-  return { l: 'Isha', f: false };
-}
-function getPeriodBounds(c, now) {
-  const t = now.getTime();
-  const mid = new Date(now); mid.setHours(0, 0, 0, 0);
-  const midT = mid.getTime(), nextMid = midT + 86400000;
-  const fajr = c.fajr.getTime(), rise = c.sunrise.getTime(), dhuhr = c.dhuhr.getTime(),
-        asr = c.asr.getTime(), magh = c.maghrib.getTime(), isha = c.isha.getTime();
-  if (t < fajr) return { s: midT, e: fajr, next: 'Fajr' };
-  if (t < rise) return { s: fajr, e: rise, next: 'Sunrise' };
-  if (t < rise + F20) return { s: rise, e: rise + F20, next: 'Dhuhr' };
-  if (t < dhuhr - 3 * 60000) return { s: rise + F20, e: dhuhr - 3 * 60000, next: 'Dhuhr' };
-  if (t < dhuhr) return { s: dhuhr - 3 * 60000, e: dhuhr, next: 'Dhuhr' };
-  if (t < asr) return { s: dhuhr, e: asr, next: 'Asr' };
-  if (t < magh - F20) return { s: asr, e: magh - F20, next: 'Maghrib' };
-  if (t < magh) return { s: magh - F20, e: magh, next: 'Maghrib' };
-  if (t < isha) return { s: magh, e: isha, next: 'Isha' };
-  return { s: isha, e: nextMid, next: 'Fajr' };
-}
-function fmtCountdown(ms) {
-  const mins = Math.max(0, Math.round(ms / 60000));
-  const h = Math.floor(mins / 60), m = mins % 60;
-  return h > 0 ? h + 'h ' + m + 'm' : m + 'm';
-}
-function renderPrayer() {
-  const c = state.prayerCache;
-  if (!c || !c.timings) {
-    $('prayerPeriod').textContent = '--';
-    $('prayerNext').textContent = 'Tap the pencil to set your location';
-    $('prayerTimes').innerHTML = '';
-    $('prayerBarFill').style.width = '0%';
-    $('prayerForbidden').classList.add('hidden');
-    return;
-  }
-  const t = c.timings;
-  const now = new Date();
-  const base = { fajr: t.fajr, sunrise: t.sunrise, dhuhr: t.dhuhr, asr: t.asr, maghrib: t.maghrib, isha: t.isha };
-  const p = getPeriod(base, now);
-  const bd = getPeriodBounds(base, now);
-  $('prayerPeriod').textContent = p.l;
-  $('prayerForbidden').classList.toggle('hidden', !p.f);
-  $('prayerNext').textContent = 'Next: ' + bd.next + ' in ' + fmtCountdown(bd.e - now.getTime());
-  const pct = Math.max(0, Math.min(100, (now.getTime() - bd.s) / (bd.e - bd.s) * 100));
-  $('prayerBarFill').style.width = pct.toFixed(1) + '%';
-  const names = ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'];
-  const keys = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];
-  $('prayerTimes').innerHTML = names.map(function(n, i) {
-    const d = base[keys[i]];
-    const label = d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
-    const isNow = p.l.toLowerCase() === n.toLowerCase();
-    return '<span' + (isNow ? ' class="now"' : '') + '>' + n + ' ' + label + '</span>';
-  }).join('');
-}
-function fetchPrayerTimes() {
-  const loc = state.prayerLoc;
-  if (!loc) { renderPrayer(); return; }
-  const today = new Date().toDateString();
-  if (state.prayerCache && state.prayerCache.date === today &&
-      state.prayerCache.lat === loc.lat && state.prayerCache.lng === loc.lng) {
-    renderPrayer();
-    return;
-  }
-  fetch('https://api.aladhan.com/v1/timings?latitude=' + loc.lat + '&longitude=' + loc.lng + '&method=2')
-    .then(function(r) { return r.json(); })
-    .then(function(j) {
-      const t = j.data.timings;
-      const now = new Date();
-      state.prayerCache = {
-        date: today, lat: loc.lat, lng: loc.lng,
-        timings: {
-          fajr: parseHHMM(t.Fajr, now), sunrise: parseHHMM(t.Sunrise, now), dhuhr: parseHHMM(t.Dhuhr, now),
-          asr: parseHHMM(t.Asr, now), maghrib: parseHHMM(t.Maghrib, now), isha: parseHHMM(t.Isha, now),
-        },
-      };
-      persist();
-      renderPrayer();
-    })
-    .catch(function() { $('prayerNext').textContent = 'Could not load prayer times'; });
-}
-function initPrayerLocation() {
-  if (state.prayerLoc) { fetchPrayerTimes(); return; }
-  if (navigator.geolocation) {
-    navigator.geolocation.getCurrentPosition(
-      function(pos) {
-        state.prayerLoc = { lat: pos.coords.latitude.toFixed(4), lng: pos.coords.longitude.toFixed(4) };
-        persist();
-        fetchPrayerTimes();
-      },
-      function() { renderPrayer(); },
-      { timeout: 8000 }
-    );
-  } else {
-    renderPrayer();
-  }
-}
-
-// ---- Verse & Hadith (ummahapi.com) ----
-let verseTab = 'verse';
-function renderVerseHadith() {
-  const c = state.verseHadithCache;
-  if (!c) {
-    $('verseArabic').textContent = 'Loading...';
-    $('verseText').textContent = '';
-    $('verseCite').textContent = '';
-    return;
-  }
-  if (verseTab === 'verse' && c.verse) {
-    const v = c.verse.data;
-    $('verseArabic').textContent = v.verse.arabic;
-    $('verseText').textContent = v.verse.translations.sahih_international || '';
-    $('verseCite').textContent = v.surah.name_english + ' ' + v.verse.verse_key;
-  } else if (c.hadith) {
-    const h = c.hadith.data;
-    $('verseArabic').textContent = h.arabic || '';
-    $('verseText').textContent = h.english || '';
-    $('verseCite').textContent = h.collection_name + ' ' + h.hadithnumber;
-  }
-}
-function fetchVerseHadith() {
-  const today = new Date().toDateString();
-  if (state.verseHadithCache && state.verseHadithCache.date === today) {
-    renderVerseHadith();
-    return;
-  }
-  Promise.all([
-    fetch('https://ummahapi.com/api/quran/random').then(function(r) { return r.json(); }),
-    fetch('https://ummahapi.com/api/hadith/random').then(function(r) { return r.json(); }),
-  ]).then(function(results) {
-    state.verseHadithCache = { date: today, verse: results[0], hadith: results[1] };
-    persist();
-    renderVerseHadith();
-  }).catch(function() {
-    $('verseArabic').textContent = 'Could not load';
-  });
-}
-
-function renderSyncStamps() {
-  const now = Date.now();
-  state._lastSync = now;
-  const fmt = function(ts) {
-    const mins = Math.round((Date.now() - ts) / 60000);
-    return mins < 1 ? 'Synced just now' : 'Synced ' + mins + 'm ago';
-  };
-  $('wSync').textContent = fmt(state._lastSync);
-  $('calSync').textContent = fmt(state._lastSync);
-  $('statusSync').textContent = fmt(state._lastSync);
-  $('prayerSync').textContent = fmt(state._lastSync);
-  $('verseSync').textContent = fmt(state._lastSync);
-}
-
-function renderAll() {
-  renderWeather();
-  renderCal();
-  renderStatus();
-  renderTodo();
-  renderPrayer();
-  renderVerseHadith();
-  renderSyncStamps();
-}
-
-// ---- Edit toggles ----
-document.querySelectorAll('[data-edit]').forEach(function(btn) {
-  btn.addEventListener('click', function() {
-    const which = btn.getAttribute('data-edit');
-    if (which === 'weather') {
-      $('inTemp').value = state.weather.temp;
-      $('inCond').value = state.weather.cond;
-      $('inLoc').value = state.weather.loc;
-      $('weatherView').classList.add('hidden');
-      $('weatherEditor').classList.add('open');
-    } else if (which === 'cal') {
-      $('inCal').value = state.cal.join('\n');
-      $('calView').classList.add('hidden');
-      $('calEditor').classList.add('open');
-    } else if (which === 'prayer') {
-      $('inLat').value = state.prayerLoc ? state.prayerLoc.lat : '';
-      $('inLng').value = state.prayerLoc ? state.prayerLoc.lng : '';
-      $('prayerView').classList.add('hidden');
-      $('prayerEditor').classList.add('open');
-    }
-  });
+// One failing card must never stop the clock.
+function safe(f) { return function () { try { f(); } catch (e) { console.error(e); } }; }
+var lastMin, lastPrayer;
+var tick = safe(function () {
+  var now = Date.now(), m = Math.floor(now / MIN);
+  if (m === lastMin) return;
+  lastMin = m; renderTime(now);
+  var p = prayerState(now), k = p.day + ':' + p.current;
+  if (k !== lastPrayer) { renderPrayers(now); lastPrayer = k; }
+  newDay(dayStart(now));
+  if (m % 2 === 0) showing = 1 - showing;
+  renderVerse();
 });
-document.querySelector('[data-save="weather"]').addEventListener('click', function() {
-  state.weather = { temp: $('inTemp').value || '--', cond: $('inCond').value || '', loc: $('inLoc').value || '' };
-  persist();
-  renderWeather();
-  $('weatherEditor').classList.remove('open');
-  $('weatherView').classList.remove('hidden');
-});
-document.querySelector('[data-save="cal"]').addEventListener('click', function() {
-  state.cal = $('inCal').value.split('\n').map(function(s) { return s.trim(); }).filter(Boolean);
-  persist();
-  renderCal();
-  $('calEditor').classList.remove('open');
-  $('calView').classList.remove('hidden');
-});
-document.querySelector('[data-save="prayer"]').addEventListener('click', function() {
-  const lat = parseFloat($('inLat').value), lng = parseFloat($('inLng').value);
-  if (!isNaN(lat) && !isNaN(lng)) {
-    state.prayerLoc = { lat: lat.toFixed(4), lng: lng.toFixed(4) };
-    state.prayerCache = null;
-    persist();
-    fetchPrayerTimes();
-  }
-  $('prayerEditor').classList.remove('open');
-  $('prayerView').classList.remove('hidden');
-});
-document.querySelectorAll('[data-toggle]').forEach(function(btn) {
-  btn.addEventListener('click', function() {
-    const key = btn.getAttribute('data-toggle');
-    state.status[key] = !state.status[key];
-    persist();
-    renderStatus();
-  });
-});
-document.querySelectorAll('[data-tab]').forEach(function(btn) {
-  btn.addEventListener('click', function() {
-    verseTab = btn.getAttribute('data-tab');
-    document.querySelectorAll('[data-tab]').forEach(function(b) { b.classList.toggle('active', b === btn); });
-    renderVerseHadith();
-  });
-});
-$('todoAdd').addEventListener('click', addTodo);
-$('todoInput').addEventListener('keydown', function(e) { if (e.key === 'Enter') addTodo(); });
-function addTodo() {
-  const val = $('todoInput').value.trim();
-  if (!val) return;
-  state.todos.push({ text: val, done: false });
-  $('todoInput').value = '';
-  persist();
-  renderTodo();
-}
+$('hijri').onclick = function () { S.adj = S.adj === 0 ? 1 : S.adj === 1 ? -1 : 0; save(); renderTime(Date.now()); };
+$('verse').onclick = function () { showing = 1 - showing; renderVerse(); };
+$('verse').onkeydown = function (e) { if (e.key === 'Enter') $('verse').onclick(); };
+[].forEach.call(document.querySelectorAll('.tabs button'), function (b) { b.onclick = function () { S.list = b.dataset.list; save(); renderPlan(); }; });
 
-// Allow setting the prayer location via a link, e.g. ?lat=51.5074&lng=-0.1278 or ?loc=51.5074,-0.1278
-(function() {
-  const params = new URLSearchParams(location.search);
-  let lat = parseFloat(params.get('lat')), lng = parseFloat(params.get('lng'));
-  const loc = params.get('loc');
-  if (loc && loc.indexOf(',') !== -1) {
-    const parts = loc.split(',');
-    lat = parseFloat(parts[0]);
-    lng = parseFloat(parts[1]);
-  }
-  if (!isNaN(lat) && !isNaN(lng)) {
-    state.prayerLoc = { lat: lat.toFixed(4), lng: lng.toFixed(4) };
-    state.prayerCache = null;
-    save(state);
-  }
-})();
-
-tickClock();
-applyTheme();
-renderAll();
-initPrayerLocation();
-fetchVerseHadith();
-setInterval(tickClock, 1000);
-setInterval(renderSyncStamps, 1000);
-setInterval(renderPrayer, 1000); // live countdown + progress bar
-setInterval(applyTheme, 60 * 1000);
-setInterval(renderAll, 5 * 60 * 1000); // refresh cycle without a full page reload
-setInterval(fetchPrayerTimes, 5 * 60 * 1000);
-setInterval(fetchVerseHadith, 5 * 60 * 1000);
+[renderPlan, tick, renderWeather, refreshWeather, refreshTexts].forEach(function (f) { safe(f)(); });
+setInterval(tick, 1000);
+setInterval(function () { refreshWeather(); refreshTexts(); }, 5 * MIN);
+window.addEventListener('resize', safe(renderVerse));
+if (document.fonts) document.fonts.ready.then(safe(renderVerse));
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function (e) { console.warn('offline copy unavailable', e.message); });
 </script>
 </body>
 </html>
