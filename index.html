@@ -4,7 +4,6 @@
 <meta charset="UTF-8">
 <title>Wall Dashboard</title>
 <meta name="viewport" content="width=1024, initial-scale=1, maximum-scale=1, user-scalable=no">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,600;0,700;1,400&display=swap">
 <style>
   :root {
     --bg: #0a0c0f; --text: #eef1f5;
@@ -40,7 +39,7 @@
   html, body {
     margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
     background: var(--bg); color: var(--text);
-    font-family: "EB Garamond", Garamond, Georgia, serif;
+    font-family: Tahoma, Geneva, Verdana, sans-serif;
     transition: background 0.6s ease, color 0.6s ease;
   }
   .dash {
@@ -58,11 +57,12 @@
     border: 1px solid var(--clock-border);
   }
   #time {
+    font-family: Georgia, "Times New Roman", serif;
     font-size: 5.4rem; font-weight: 700; letter-spacing: 1px; line-height: 1;
     font-variant-numeric: tabular-nums;
   }
   #ampm { font-size: 1.6rem; font-weight: 600; color: var(--ampm); margin-left: 6px; }
-  #date { font-size: 1.5rem; color: var(--date); margin-top: 14px; text-align: center; }
+  #date { font-family: Georgia, "Times New Roman", serif; font-size: 1.5rem; color: var(--date); margin-top: 14px; text-align: center; }
   .grid {
     display: grid;
     grid-template-rows: 1fr 1fr 1fr;
@@ -81,6 +81,7 @@
   }
   .card.wide { grid-column: 1 / 3; }
   .card h2 {
+    font-family: Georgia, "Times New Roman", serif;
     margin: 0 0 8px 0; font-size: 1.15rem; font-weight: 700;
     display: flex; align-items: center; justify-content: space-between;
     color: var(--card-h2); text-transform: uppercase; letter-spacing: 1.5px;
@@ -93,7 +94,7 @@
 
   /* Weather */
   .weather-body { display: flex; align-items: center; gap: 16px; flex: 1; }
-  .w-temp { font-size: 3.4rem; font-weight: 700; color: var(--w-temp); }
+  .w-temp { font-family: Georgia, "Times New Roman", serif; font-size: 3.4rem; font-weight: 700; color: var(--w-temp); }
   .w-meta { font-size: 1.15rem; color: var(--w-meta); line-height: 1.5; }
   .w-loc { font-size: 1rem; color: var(--w-loc); }
 
@@ -131,7 +132,7 @@
 
   /* Prayer */
   .prayer-body { display: flex; flex-direction: column; flex: 1; justify-content: center; gap: 6px; }
-  .prayer-period { font-size: 1.8rem; font-weight: 700; color: var(--prayer-label); line-height: 1; }
+  .prayer-period { font-family: Georgia, "Times New Roman", serif; font-size: 1.8rem; font-weight: 700; color: var(--prayer-label); line-height: 1; }
   .prayer-forbidden-tag { font-size: 0.75rem; color: var(--prayer-forbidden); font-weight: 700; margin-left: 8px; text-transform: uppercase; }
   .prayer-next { font-size: 0.95rem; color: var(--w-meta); }
   .prayer-bar-track { height: 6px; border-radius: 4px; background: var(--prayer-bar-bg); margin-top: 6px; overflow: hidden; }
