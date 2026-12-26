@@ -57,7 +57,7 @@ button, [role=button] { cursor:pointer; -webkit-tap-highlight-color:transparent;
 .tabs button { height:48px; margin-right:22px; font-size:21px; color:var(--dim); border-bottom:2px solid transparent; }
 .tabs button.on { color:var(--text); font-weight:700; border-color:var(--gold); }
 .rows { flex:1; display:flex; flex-direction:column; }
-.row { flex:1; display:flex; align-items:center; min-height:48px; border-top:1px solid var(--line); }
+.row { flex:1; max-height:72px; display:flex; align-items:center; min-height:48px; border-top:1px solid var(--line); }
 .row button { width:48px; height:48px; margin-left:-12px; flex:none; }
 .row button i { display:block; margin:0 auto; width:26px; height:26px; border:2px solid var(--dim); border-radius:50%; font-style:normal; font-size:18px; line-height:24px; text-align:center; }
 .row.done button i { background:var(--ok); border-color:var(--ok); color:var(--card); }
@@ -140,6 +140,12 @@ if (!S.priorities) { // first run: bring over anything the old version held, min
 S.events = S.events || [];
 function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
 
+// The kiosk browser can keep an older copy of this page alive; take its changes instead of overwriting them.
+window.addEventListener('storage', function (e) {
+  if (e.key !== KEY || !e.newValue || document.activeElement.tagName === 'INPUT') return;
+  S = load(KEY); renderPlan(); renderPrayers(Date.now()); renderTime(Date.now());
+});
+
 function set(id, text) { if ($(id).textContent !== text) $(id).textContent = text; }
 function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; }
 
@@ -181,7 +187,7 @@ function renderPlan() {
   var name = S.list, items = S[name], box = $('rows');
   box.textContent = '';
   [].forEach.call(document.querySelectorAll('.tabs button'), function (b) { b.className = b.dataset.list === name ? 'on' : ''; });
-  if (name === 'events' && S.calUrl) { renderCalendar(box); return; }
+  if (name === 'events' && calUrl()) { renderCalendar(box); return; }
   [0, 1, 2].forEach(function (i) {
     var it = items[i] = items[i] || { text: '' }, row = el('div', 'row' + (it.done ? ' done' : ''));
     var tick = el('button'), dot = el('i', '', it.done ? '✓' : ''), input = el('input');
@@ -197,8 +203,10 @@ function renderPlan() {
 }
 
 // Google Calendar: open the page once with #cal=<Apps Script URL>. The link is kept on this device only.
+var CALKEY = 'wallDashboard.calendar';
+function calUrl() { return localStorage.getItem(CALKEY) || ''; }
 var CAL = /^#cal=(https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec|off)$/.exec(location.hash);
-if (CAL) { S.calUrl = CAL[1] === 'off' ? '' : CAL[1]; S.cal = null; S.list = 'events'; save(); history.replaceState(null, '', location.pathname); }
+if (CAL) { localStorage.setItem(CALKEY, CAL[1] === 'off' ? '' : CAL[1]); S.cal = null; S.list = 'events'; save(); history.replaceState(null, '', location.pathname); }
 function renderCalendar(box) {
   var now = Date.now(), c = S.cal && S.cal.day === dayStart(now) ? S.cal : null;
   var list = c ? c.events.filter(function (e) { return e.allDay || e.end > now; }) : [];
@@ -212,9 +220,9 @@ function renderCalendar(box) {
   });
 }
 function refreshCalendar() {
-  if (!S.calUrl) return;
+  if (!calUrl()) return;
   var day = dayStart(Date.now());
-  getJson(S.calUrl).then(function (j) {
+  getJson(calUrl()).then(function (j) {
     if (!Array.isArray(j)) throw new Error('unexpected reply');
     S.cal = { day: day, events: j }; S.calError = false;
   }).catch(function (e) { console.warn('calendar', e.message); S.calError = true; })
@@ -289,7 +297,7 @@ var tick = safe(function () {
   var p = prayerState(now), k = p.day + ':' + p.current;
   if (k !== lastPrayer) { renderPrayers(now); lastPrayer = k; }
   newDay(dayStart(now));
-  if (S.calUrl && S.list === 'events') renderPlan();
+  if (calUrl() && S.list === 'events') renderPlan();
   if (m % 2 === 0) showing = 1 - showing;
   renderVerse();
 });
