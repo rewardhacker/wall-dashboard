@@ -637,10 +637,16 @@ function addTodo() {
   renderTodo();
 }
 
-// Allow setting the prayer location via a link, e.g. ?lat=51.5074&lng=-0.1278
+// Allow setting the prayer location via a link, e.g. ?lat=51.5074&lng=-0.1278 or ?loc=51.5074,-0.1278
 (function() {
   const params = new URLSearchParams(location.search);
-  const lat = parseFloat(params.get('lat')), lng = parseFloat(params.get('lng'));
+  let lat = parseFloat(params.get('lat')), lng = parseFloat(params.get('lng'));
+  const loc = params.get('loc');
+  if (loc && loc.indexOf(',') !== -1) {
+    const parts = loc.split(',');
+    lat = parseFloat(parts[0]);
+    lng = parseFloat(parts[1]);
+  }
   if (!isNaN(lat) && !isNaN(lng)) {
     state.prayerLoc = { lat: lat.toFixed(4), lng: lng.toFixed(4) };
     state.prayerCache = null;
