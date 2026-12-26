@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Wall Dashboard</title>
+<meta name="viewport" content="width=1024, initial-scale=1, maximum-scale=1, user-scalable=no">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,600;0,700;1,400&display=swap">
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
+    background: #0a0c0f; color: #eef1f5;
+    font-family: "EB Garamond", Garamond, Georgia, serif;
+  }
+  .dash {
+    display: grid;
+    grid-template-columns: 38% 62%;
+    gap: 16px;
+    width: 100vw; height: 100vh;
+    padding: 16px;
+  }
+  .clock-card {
+    background: linear-gradient(160deg, #14181f, #0d1014);
+    border-radius: 20px;
+    display: flex; flex-direction: column; justify-content: center; align-items: center;
+    padding: 12px;
+    border: 1px solid #1f2430;
+  }
+  #time {
+    font-size: 5.4rem; font-weight: 700; letter-spacing: 1px; line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+  #ampm { font-size: 1.6rem; font-weight: 600; color: #7fb3ff; margin-left: 6px; }
+  #date { font-size: 1.5rem; color: #aab2c0; margin-top: 14px; text-align: center; }
+  .grid {
+    display: grid;
+    grid-template-rows: 1fr 1fr;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  .card {
+    background: #13161c;
+    border: 1px solid #1f2430;
+    border-radius: 18px;
+    padding: 16px 18px;
+    display: flex; flex-direction: column;
+    overflow: hidden;
+    position: relative;
+  }
+  .card.wide { grid-column: 1 / 3; }
+  .card h2 {
+    margin: 0 0 8px 0; font-size: 1.15rem; font-weight: 700;
+    display: flex; align-items: center; justify-content: space-between;
+    color: #9aa4b5; text-transform: uppercase; letter-spacing: 1.5px;
+  }
+  .edit-btn {
+    background: none; border: none; color: #556; font-size: 1.1rem; cursor: pointer; padding: 4px 8px;
+  }
+  .edit-btn:active { color: #9aa4b5; }
+  .synced { font-size: 0.72rem; color: #4b5566; position: absolute; bottom: 10px; right: 16px; }
+
+  /* Weather */
+  .weather-body { display: flex; align-items: center; gap: 16px; flex: 1; }
+  .w-temp { font-size: 3.4rem; font-weight: 700; color: #ffcf7a; }
+  .w-meta { font-size: 1.15rem; color: #cfd6e2; line-height: 1.5; }
+  .w-loc { font-size: 1rem; color: #7f8aa0; }
+
+  /* Calendar */
+  .cal-list { list-style: none; margin: 0; padding: 0; overflow-y: auto; flex: 1; scrollbar-width: none; }
+  .cal-list::-webkit-scrollbar { width: 0; height: 0; }
+  .cal-list li {
+    font-size: 1.1rem; padding: 7px 0; border-bottom: 1px solid #1c2029; color: #e4e8ef;
+    display: flex; gap: 10px;
+  }
+  .cal-list li:last-child { border-bottom: none; }
+  .cal-time { color: #7fb3ff; font-weight: 600; min-width: 68px; font-variant-numeric: tabular-nums; }
+  .cal-empty { color: #5a6376; font-style: italic; font-size: 1rem; }
+
+  /* Status / Todo */
+  .status-row { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; font-size: 1.05rem; }
+  .pill {
+    border: none; border-radius: 20px; padding: 5px 14px; font-size: 0.9rem; font-weight: 700; cursor: pointer;
+  }
+  .pill.on { background: #2e7d4f; color: #c9f6dc; }
+  .pill.off { background: #3a3f4a; color: #aab2c0; }
+  .todo-list { list-style: none; margin: 6px 0 0 0; padding: 0; overflow-y: auto; flex: 1; scrollbar-width: none; }
+  .todo-list::-webkit-scrollbar { width: 0; height: 0; }
+  .todo-list li { display: flex; align-items: center; gap: 10px; font-size: 1.05rem; padding: 5px 0; }
+  .todo-list input[type=checkbox] { width: 20px; height: 20px; accent-color: #7fb3ff; }
+  .todo-list li.done span { text-decoration: line-through; color: #5a6376; }
+  .todo-add { display: flex; gap: 6px; margin-top: 8px; }
+  .todo-add input {
+    flex: 1; background: #0c0e12; border: 1px solid #232838; color: #eef1f5;
+    border-radius: 8px; padding: 6px 10px; font-size: 1rem;
+  }
+  .todo-add button {
+    background: #26314a; color: #cfe0ff; border: none; border-radius: 8px; padding: 0 14px; font-size: 1.1rem; cursor: pointer;
+  }
+
+  /* Edit overlay */
+  .editor { display: none; flex-direction: column; gap: 8px; flex: 1; }
+  .editor.open { display: flex; }
+  .editor input, .editor textarea {
+    background: #0c0e12; border: 1px solid #232838; color: #eef1f5;
+    border-radius: 8px; padding: 8px 10px; font-size: 1rem; font-family: inherit; resize: none;
+  }
+  .editor textarea { flex: 1; }
+  .editor .row { display: flex; gap: 8px; }
+  .editor .row input { flex: 1; min-width: 0; }
+  .editor-save { align-self: flex-end; background: #26314a; color: #cfe0ff; border: none; border-radius: 8px; padding: 8px 16px; font-size: 1rem; cursor: pointer; }
+  .body-view { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<div class="dash">
+
+  <div class="clock-card">
+    <div><span id="time">--:--</span><span id="ampm"></span></div>
+    <div id="date">Loading...</div>
+  </div>
+
+  <div class="grid">
+
+    <div class="card" id="weatherCard">
+      <h2>Weather <button class="edit-btn" data-edit="weather">&#9998;</button></h2>
+      <div class="body-view" id="weatherView">
+        <div class="weather-body">
+          <div class="w-temp" id="wTemp">--&deg;</div>
+          <div class="w-meta">
+            <div id="wCond">Set weather &rarr;</div>
+            <div class="w-loc" id="wLoc"></div>
+          </div>
+        </div>
+      </div>
+      <div class="editor" id="weatherEditor">
+        <div class="row">
+          <input id="inTemp" placeholder="Temp (e.g. 72F)">
+          <input id="inCond" placeholder="Condition (e.g. Sunny)">
+        </div>
+        <input id="inLoc" placeholder="Location">
+        <button class="editor-save" data-save="weather">Save</button>
+      </div>
+      <div class="synced" id="wSync"></div>
+    </div>
+
+    <div class="card" id="calCard">
+      <h2>Today's Events <button class="edit-btn" data-edit="cal">&#9998;</button></h2>
+      <div class="body-view" id="calView">
+        <ul class="cal-list" id="calList"></ul>
+      </div>
+      <div class="editor" id="calEditor">
+        <textarea id="inCal" placeholder="One per line: 9:00 AM Standup"></textarea>
+        <button class="editor-save" data-save="cal">Save</button>
+      </div>
+      <div class="synced" id="calSync"></div>
+    </div>
+
+    <div class="card wide" id="statusCard">
+      <h2>Status &amp; To&#8209;Do</h2>
+      <div class="body-view" style="flex-direction:row; gap:24px;">
+        <div style="flex:1; min-width:0;">
+          <div class="status-row"><span>Front Door</span><button class="pill" data-toggle="door">--</button></div>
+          <div class="status-row"><span>Lights</span><button class="pill" data-toggle="lights">--</button></div>
+          <div class="status-row"><span>Thermostat</span><button class="pill" data-toggle="thermo">--</button></div>
+        </div>
+        <div style="flex:1.4; min-width:0; display:flex; flex-direction:column;">
+          <ul class="todo-list" id="todoList"></ul>
+          <div class="todo-add">
+            <input id="todoInput" placeholder="Add a task...">
+            <button id="todoAdd">+</button>
+          </div>
+        </div>
+      </div>
+      <div class="synced" id="statusSync"></div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const KEY = 'wallDashboard.v1';
+
+function load() {
+  try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; }
+}
+function save(state) {
+  localStorage.setItem(KEY, JSON.stringify(state));
+}
+let state = Object.assign({
+  weather: { temp: '72°', cond: 'Partly cloudy', loc: 'Set your location' },
+  cal: ['Tap the pencil to add today\'s events'],
+  todos: [{ text: 'Walk the dog', done: false }, { text: 'Water plants', done: false }],
+  status: { door: false, lights: true, thermo: true },
+}, load());
+
+function persist() { save(state); renderSyncStamps(); }
+
+// ---- Clock ----
+function tickClock() {
+  const now = new Date();
+  let h = now.getHours();
+  const ampm = h >= 12 ? 'PM' : 'AM';
+  h = h % 12 || 12;
+  const m = String(now.getMinutes()).padStart(2, '0');
+  $('time').textContent = h + ':' + m;
+  $('ampm').textContent = ampm;
+  $('date').textContent = now.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' });
+}
+
+// ---- Weather ----
+function renderWeather() {
+  $('wTemp').textContent = state.weather.temp;
+  $('wCond').textContent = state.weather.cond;
+  $('wLoc').textContent = state.weather.loc;
+}
+
+// ---- Calendar ----
+function renderCal() {
+  const list = $('calList');
+  list.innerHTML = '';
+  if (!state.cal.length) {
+    const li = document.createElement('li');
+    li.className = 'cal-empty';
+    li.textContent = 'No events today';
+    list.appendChild(li);
+    return;
+  }
+  state.cal.forEach(function(line) {
+    const li = document.createElement('li');
+    const match = line.match(/^(\s*\d{1,2}(:\d{2})?\s*[AaPp][Mm]?\s*)(.*)$/);
+    if (match) {
+      const t = document.createElement('span');
+      t.className = 'cal-time';
+      t.textContent = match[1].trim();
+      const rest = document.createElement('span');
+      rest.textContent = match[3].trim();
+      li.appendChild(t);
+      li.appendChild(rest);
+    } else {
+      li.textContent = line;
+    }
+    list.appendChild(li);
+  });
+}
+
+// ---- Status pills ----
+function renderStatus() {
+  document.querySelectorAll('[data-toggle]').forEach(function(btn) {
+    const key = btn.getAttribute('data-toggle');
+    const on = !!state.status[key];
+    btn.textContent = on ? 'ON' : 'OFF';
+    btn.className = 'pill ' + (on ? 'on' : 'off');
+  });
+}
+
+// ---- Todo ----
+function renderTodo() {
+  const list = $('todoList');
+  list.innerHTML = '';
+  state.todos.forEach(function(item, i) {
+    const li = document.createElement('li');
+    if (item.done) li.className = 'done';
+    const cb = document.createElement('input');
+    cb.type = 'checkbox';
+    cb.checked = item.done;
+    cb.addEventListener('change', function() {
+      state.todos[i].done = cb.checked;
+      persist();
+      renderTodo();
+    });
+    const span = document.createElement('span');
+    span.textContent = item.text;
+    span.style.flex = '1';
+    span.addEventListener('click', function() {
+      state.todos.splice(i, 1);
+      persist();
+      renderTodo();
+    });
+    li.appendChild(cb);
+    li.appendChild(span);
+    list.appendChild(li);
+  });
+}
+
+function renderSyncStamps() {
+  const now = Date.now();
+  state._lastSync = now;
+  const fmt = function(ts) {
+    const mins = Math.round((Date.now() - ts) / 60000);
+    return mins < 1 ? 'Synced just now' : 'Synced ' + mins + 'm ago';
+  };
+  $('wSync').textContent = fmt(state._lastSync);
+  $('calSync').textContent = fmt(state._lastSync);
+  $('statusSync').textContent = fmt(state._lastSync);
+}
+
+function renderAll() {
+  renderWeather();
+  renderCal();
+  renderStatus();
+  renderTodo();
+  renderSyncStamps();
+}
+
+// ---- Edit toggles ----
+document.querySelectorAll('[data-edit]').forEach(function(btn) {
+  btn.addEventListener('click', function() {
+    const which = btn.getAttribute('data-edit');
+    if (which === 'weather') {
+      $('inTemp').value = state.weather.temp;
+      $('inCond').value = state.weather.cond;
+      $('inLoc').value = state.weather.loc;
+      $('weatherView').classList.add('hidden');
+      $('weatherEditor').classList.add('open');
+    } else if (which === 'cal') {
+      $('inCal').value = state.cal.join('\n');
+      $('calView').classList.add('hidden');
+      $('calEditor').classList.add('open');
+    }
+  });
+});
+document.querySelector('[data-save="weather"]').addEventListener('click', function() {
+  state.weather = { temp: $('inTemp').value || '--', cond: $('inCond').value || '', loc: $('inLoc').value || '' };
+  persist();
+  renderWeather();
+  $('weatherEditor').classList.remove('open');
+  $('weatherView').classList.remove('hidden');
+});
+document.querySelector('[data-save="cal"]').addEventListener('click', function() {
+  state.cal = $('inCal').value.split('\n').map(function(s) { return s.trim(); }).filter(Boolean);
+  persist();
+  renderCal();
+  $('calEditor').classList.remove('open');
+  $('calView').classList.remove('hidden');
+});
+document.querySelectorAll('[data-toggle]').forEach(function(btn) {
+  btn.addEventListener('click', function() {
+    const key = btn.getAttribute('data-toggle');
+    state.status[key] = !state.status[key];
+    persist();
+    renderStatus();
+  });
+});
+$('todoAdd').addEventListener('click', addTodo);
+$('todoInput').addEventListener('keydown', function(e) { if (e.key === 'Enter') addTodo(); });
+function addTodo() {
+  const val = $('todoInput').value.trim();
+  if (!val) return;
+  state.todos.push({ text: val, done: false });
+  $('todoInput').value = '';
+  persist();
+  renderTodo();
+}
+
+tickClock();
+renderAll();
+setInterval(tickClock, 1000);
+setInterval(renderSyncStamps, 1000);
+setInterval(renderAll, 5 * 60 * 1000); // refresh cycle without a full page reload
+</script>
+</body>
+</html>
