@@ -89,6 +89,6 @@ function nextCard(ts, adj) {
   else if (friday && ts < t[4]) notes.push('Read Surah al-Kahf today');
   return c;
 }
-function fmt(ts) { var d = london(ts), h = d.getUTCHours(), m = d.getUTCMinutes(); return (h % 12 || 12) + ':' + (m < 10 ? '0' : '') + m; }
+function fmt(ts) { return london(ts).toISOString().slice(11, 16); } // 24-hour UK time
 function arDigits(n) { return String(n).replace(/\d/g, function (c) { return '٠١٢٣٤٥٦٧٨٩'[c]; }); }
 if (typeof module !== 'undefined') module.exports = { TIMES: TIMES, HIJRI: HIJRI, MONTHS: MONTHS, prayerState: prayerState, hijri: hijri, fmt: fmt, isDaytime: isDaytime, sunnahFast: sunnahFast, nextCard: nextCard, jumuahAt: jumuahAt, london: london, arDigits: arDigits };
