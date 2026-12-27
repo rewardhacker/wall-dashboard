@@ -20,4 +20,26 @@ a.equal(L.hijri(at('2026-12-26T18:00:00Z')).d, 18); a.equal(L.hijri(at('2026-12-
 a.deepEqual(L.hijri(at('2027-06-06T12:00:00Z')), { d: 1, m: 1, y: 1449 });
 for (let t = at('2026-12-20T00:00:00Z'); t < at('2029-01-05T00:00:00Z'); t += 17 * 6e4) { const p = L.prayerState(t); a(p.nextAt > t && p.from <= t && p.nextAt - p.from < 13 * 36e5, new Date(t).toISOString()); }
 a(L.prayerState(at('2026-12-27T08:10:00Z')).avoid); a(!L.prayerState(at('2026-12-27T10:00:00Z')).avoid);
+
+// Modes. 2027: Ramadan 8 Feb-8 Mar, Eid 9 Mar, 9 Dhul Hijjah 15 May, 10 Muharram 15 Jun.
+const day = s => Date.parse(s + 'T00:00:00Z'), card = (s, adj) => { const c = L.nextCard(at(s), adj); return [c.name, L.fmt(c.at), ...c.notes]; };
+const fast = (s, adj) => L.sunnahFast(day(s), adj);
+a.deepEqual(card('2026-12-27T20:00:00Z'), ['Fajr', '6:25', 'Fast tomorrow: Monday']);
+a.deepEqual(card('2026-12-28T01:00:00Z'), ['Fajr', '6:25', 'Fast today: Monday']);
+a.deepEqual(card('2026-12-29T20:00:00Z'), ['Fajr', '6:26']);
+a.equal(fast('2027-01-21'), 'Thursday and white day');
+a.equal(fast('2027-05-15'), 'Arafah'); ['16', '17', '18', '19'].forEach(d => a.equal(fast('2027-05-' + d), ''));
+a.equal(fast('2027-06-15'), 'Ashura'); a.equal(fast('2027-06-14'), '9 Muharram, with Ashura');
+a.equal(fast('2027-02-08'), ''); a.equal(fast('2027-03-09'), ''); a.equal(fast('2027-03-11'), 'Thursday');
+a.deepEqual(card('2027-02-07T20:00:00Z'), ['Suhoor ends', '5:47', 'Ramadan day 1 tomorrow']);
+a.deepEqual(card('2027-02-08T02:00:00Z'), ['Suhoor ends', '5:47', 'Ramadan day 1 today']);
+a.deepEqual(card('2027-02-08T10:00:00Z'), ['Iftar', '5:05', 'Ramadan day 1 · Zuhr at 12:20']);
+a.deepEqual(card('2027-02-08T17:30:00Z'), ['Isha', '6:37', 'Ramadan day 2 tomorrow']);
+a.deepEqual(card('2027-02-08T10:00:00Z', -1), ['Zuhr', '12:20']); // moon sighted a day later
+a.deepEqual(card('2027-02-12T10:00:00Z'), ['Iftar', '5:12', 'Ramadan day 5 · Jumu’ah at 12:25', 'Read Surah al-Kahf today']);
+a.deepEqual(card('2027-03-08T20:00:00Z'), ['Fajr', L.fmt(day('2027-03-09') + L.TIMES[67][0] * 6e4)]); // Eid eve
+a.deepEqual(card('2027-01-01T10:00:00Z'), ['Jumu’ah', '12:25', 'Read Surah al-Kahf today']);
+a.equal(card('2027-01-01T12:30:00Z')[0], 'Asr'); a.equal(card('2027-01-01T07:00:00Z')[2], 'Fajr ends at sunrise, 8:03');
+a.equal(L.fmt(L.jumuahAt(day('2027-07-02'))), '1:10');
+for (let t = at('2026-12-27T00:00:00Z'); t < at('2028-01-05T00:00:00Z'); t += 13 * 6e4) { const c = L.nextCard(t, 0); a(c.at > t && c.from <= t, new Date(t).toISOString()); c.notes.forEach(n => a(n.length < 46, n)); }
 console.log('all checks passed');

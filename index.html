@@ -151,15 +151,15 @@ function set(id, text) { if ($(id).textContent !== text) $(id).textContent = tex
 function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; }
 
 function renderTime(now) {
-  var d = london(now), p = prayerState(now), left = Math.ceil((p.nextAt - now) / MIN), h = Math.floor(left / 60);
+  var d = london(now), p = prayerState(now), c = nextCard(now, S.adj), left = Math.ceil((c.at - now) / MIN), h = Math.floor(left / 60);
   set('clock', fmt(now));
   set('greg', d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }));
-  set('nextName', PRAYERS[p.next].en + ' at ' + fmt(p.nextAt));
+  set('nextName', c.name + ' at ' + fmt(c.at));
   set('count', (h ? h + 'h ' : '') + (left % 60) + 'm');
-  set('note', p.avoid ? 'Disliked time for voluntary prayer' : p.current === 0 ? 'Fajr ends at sunrise, ' + fmt(p.sunrise) :
+  set('note', p.avoid ? 'Disliked time for voluntary prayer' : c.notes.length ? c.notes[Math.floor(now / MIN) % c.notes.length] :
     d.getUTCFullYear() > TIMES_YEAR ? 'Using the ' + TIMES_YEAR + ' mosque timetable' : 'London Central Mosque');
   $('note').className = 'note' + (p.avoid ? ' avoid' : '');
-  $('bar').style.width = 100 * (now - p.from) / (p.nextAt - p.from) + '%';
+  $('bar').style.width = 100 * (now - c.from) / (c.at - c.from) + '%';
   var hj = hijri(now, S.adj), adj = S.adj ? ' (' + (S.adj > 0 ? '+1' : '−1') + ' day)' : '';
   set('hijriAr', hj ? arDigits(hj.d) + ' ' + MONTHS[hj.m - 1][1] + ' ' + arDigits(hj.y) : '');
   set('hijriEn', hj ? hj.d + ' ' + MONTHS[hj.m - 1][0] + ' ' + hj.y + adj : 'Hijri dates need the new timetable');
@@ -170,9 +170,11 @@ function renderPrayers(now) {
   var p = prayerState(now), done = S.prayed[p.day] || {}, box = $('prayers');
   box.textContent = '';
   PRAYERS.forEach(function (pr, i) {
+    var at = p.starts[i];
+    if (i === 1 && isFriday(p.day)) { pr = { en: 'Jumu’ah', ar: 'الجمعة' }; at = jumuahAt(p.day); }
     var b = el('button', 'card p' + (i === p.current ? ' now' : '') + (done[i] ? ' done' : ''));
     var ar = el('span', 'ar', pr.ar); ar.lang = 'ar';
-    b.appendChild(ar); b.appendChild(el('span', 't', fmt(p.starts[i])));
+    b.appendChild(ar); b.appendChild(el('span', 't', fmt(at)));
     b.appendChild(el('span', 'en', pr.en + (done[i] ? ' ✓' : '')));
     b.setAttribute('aria-pressed', !!done[i]);
     b.onclick = function () {
