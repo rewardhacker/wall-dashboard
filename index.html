@@ -50,7 +50,7 @@ button, [role=button] { cursor:pointer; -webkit-tap-highlight-color:transparent;
 .low { display:grid; grid-template-columns:minmax(0,1.45fr) minmax(0,1fr); grid-gap:10px; min-height:0; }
 .verse { padding:8px 22px; text-align:center; display:flex; flex-direction:column; }
 .verse .body { flex:1; min-height:0; overflow:hidden; }
-.verse .ar { font-size:1.6em; line-height:1.75; }
+.verse .ar { font-size:1.6em; line-height:1.75; padding-top:.35em; } /* room for Quranic pause marks */
 .verse .tr { font-size:1em; line-height:1.3; margin-top:4px; }
 .verse .cite { font-size:18px; color:var(--gold); }
 .plan { padding:4px 16px 6px; display:flex; flex-direction:column; }
@@ -213,7 +213,7 @@ if (CAL) { localStorage.setItem(CALKEY, CAL[1] === 'off' ? '' : CAL[1]); S.cal =
 function renderCalendar(box) {
   var now = Date.now(), c = S.cal && S.cal.day === dayStart(now) ? S.cal : null;
   var list = c ? c.events.filter(function (e) { return e.allDay || e.end > now; }) : [];
-  if (!list.length) box.appendChild(el('div', 'row', c ? 'Nothing left today' : S.calError ? 'Calendar unavailable' : 'Loading calendar'));
+  if (!list.length) box.appendChild(el('div', 'row', c ? 'No more events today' : S.calError ? 'Calendar unavailable' : 'Loading calendar'));
   list.slice(0, 3).forEach(function (e, i) {
     var row = el('div', 'row' + (!e.allDay && e.start <= now ? ' live' : ''));
     row.appendChild(el('span', 'when', e.allDay ? 'All day' : fmt(e.start)));
