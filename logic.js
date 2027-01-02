@@ -23,8 +23,12 @@ function dayStart(ts) { return Math.floor(london(ts).getTime() / DAY) * DAY; }
 function timesFor(day) {
   var d = new Date(day), m = d.getUTCMonth(), dd = d.getUTCDate();
   if (m === 1 && dd === 29) dd = 28;
-  return TIMES[(Date.UTC(2027, m, dd) - Date.UTC(2027, 0, 1)) / DAY].map(function (x) { return day + x * MIN; });
+  var t = TIMES[(Date.UTC(2027, m, dd) - Date.UTC(2027, 0, 1)) / DAY].map(function (x) { return day + x * MIN; });
+  if (mithl === 2) t[3] += asrGap(day);
+  return t;
 }
+var mithl = 1; // which Asr everything uses: 1 or 2
+function setMithl(n) { mithl = n === 2 ? 2 : 1; }
 function prayerState(ts) {
   var today = dayStart(ts), t = timesFor(today);
   var day = ts < t[0] ? today - DAY : today; // the prayer day runs Fajr to Fajr
@@ -66,16 +70,16 @@ function sunnahFast(day, adj) {
 // The mosque's website gives 12:25 in winter. It publishes no summer time, so the Zuhr start is used then.
 var JUMUAH_WINTER = 12 * 60 + 25;
 function jumuahAt(day) { return london(day + DAY / 2).getTime() === day + DAY / 2 ? day + JUMUAH_WINTER * MIN : timesFor(day)[2]; }
-// The mosque prints only mithl 1 (shadow = object's height). Mithl 2 (twice the height) is that time plus
+// The mosque prints only mithl 1 (shadow = object's height). Mithl 2 (twice the height) adds
 // the calculated gap between the two sun angles over London; within 2 minutes of aladhan.com all through 2027.
-function asrMithl2(day) {
+function asrGap(day) {
   var R = Math.PI / 180, lat = 51.5074 * R, n = (day - Date.UTC(new Date(day).getUTCFullYear(), 0, 1)) / DAY;
   var dec = -23.44 * R * Math.cos(2 * Math.PI * (n + 10.5) / 365);
   function mins(m) { // solar noon until the shadow is m heights longer than at noon
     var alt = Math.atan(1 / (m + Math.tan(lat - dec)));
     return Math.acos((Math.sin(alt) - Math.sin(lat) * Math.sin(dec)) / (Math.cos(lat) * Math.cos(dec))) / R * 4;
   }
-  return timesFor(day)[3] + Math.round(mins(2) - mins(1)) * MIN;
+  return Math.round(mins(2) - mins(1)) * MIN;
 }
 function isFriday(day) { return new Date(day).getUTCDay() === 5; }
 
@@ -102,4 +106,4 @@ function nextCard(ts, adj) {
 }
 function fmt(ts) { return london(ts).toISOString().slice(11, 16); } // 24-hour UK time
 function arDigits(n) { return String(n).replace(/\d/g, function (c) { return '٠١٢٣٤٥٦٧٨٩'[c]; }); }
-if (typeof module !== 'undefined') module.exports = { TIMES: TIMES, HIJRI: HIJRI, MONTHS: MONTHS, prayerState: prayerState, hijri: hijri, fmt: fmt, isDaytime: isDaytime, sunnahFast: sunnahFast, nextCard: nextCard, jumuahAt: jumuahAt, asrMithl2: asrMithl2, london: london, arDigits: arDigits };
+if (typeof module !== 'undefined') module.exports = { TIMES: TIMES, HIJRI: HIJRI, MONTHS: MONTHS, prayerState: prayerState, hijri: hijri, fmt: fmt, isDaytime: isDaytime, sunnahFast: sunnahFast, nextCard: nextCard, jumuahAt: jumuahAt, setMithl: setMithl, asrGap: asrGap, london: london, arDigits: arDigits };

@@ -18,6 +18,7 @@ button, [role=button] { cursor:pointer; -webkit-tap-highlight-color:transparent;
 .dash { height:100vh; min-height:540px; padding:12px; display:grid; grid-gap:10px; grid-template-rows:146px 142px minmax(0,1fr); }
 .card { background:var(--card); border:1px solid var(--line); border-radius:16px; min-width:0; min-height:0; overflow:hidden; }
 
+#awake { position:fixed; left:0; bottom:0; width:2px; height:2px; opacity:.01; pointer-events:none; }
 .top { display:grid; grid-template-columns:300px minmax(0,1fr) 300px; grid-gap:10px; min-height:0; }
 .clock { display:flex; align-items:center; justify-content:center; font-size:94px; font-weight:700; line-height:1; padding-top:14px; white-space:nowrap; }
 .clock .sec { font-size:.45em; margin-left:.2em; color:var(--gold); }
@@ -41,9 +42,10 @@ button, [role=button] { cursor:pointer; -webkit-tap-highlight-color:transparent;
 .p { text-align:center; padding:4px 6px; }
 .p .ar { display:block; font-size:28px; line-height:1.4; }
 .p .t { display:block; font-size:42px; font-weight:700; line-height:1.05; padding-top:4px; }
-.two { display:flex; justify-content:space-around; }
-.two .t { font-size:33px; line-height:1; }
-.two small { display:block; font-size:16px; line-height:1.1; font-weight:400; color:var(--dim); }
+.asr { position:relative; display:grid; min-width:0; min-height:0; }
+.switch { position:absolute; left:0; right:0; bottom:0; height:52px; padding-top:2px; font-size:19px; color:var(--dim); white-space:nowrap; } /* tall tap area, sits over the label line */
+.switch b { display:inline-block; line-height:1.1; font-weight:400; border:1px solid var(--dim); border-radius:12px; padding:0 9px; }
+.p.done + .switch { color:var(--ok); }
 .p .en { display:block; font-size:19px; color:var(--dim); }
 .p.now { border-color:var(--gold); box-shadow:inset 0 0 0 1px var(--gold); }
 .p.now .ar { color:var(--gold); }
@@ -81,8 +83,8 @@ button, [role=button] { cursor:pointer; -webkit-tap-highlight-color:transparent;
   .clock { font-size:84px; }
   .low { grid-template-columns:minmax(0,1fr); }
   .p .t { font-size:34px; }
-  .two { display:block; }
-  .two .t { font-size:28px; }
+  .switch { padding-top:12px; }
+  .switch span { display:none; }
   .verse { height:320px; }
 }
 @media (max-width:560px) {
@@ -92,6 +94,7 @@ button, [role=button] { cursor:pointer; -webkit-tap-highlight-color:transparent;
   .greg, .weather { font-size:16px; white-space:normal; }
   .prayers { grid-template-columns:minmax(0,1fr); }
   .p { display:grid; grid-template-columns:1fr 1fr 1fr; align-items:center; min-height:56px; padding:0 14px; }
+  .switch { left:66%; height:auto; top:0; padding:0; }
   .p .t { font-size:30px; }
 }
 </style>
@@ -124,6 +127,8 @@ button, [role=button] { cursor:pointer; -webkit-tap-highlight-color:transparent;
     </div>
   </section>
 </main>
+<!-- A silent looping video keeps the tablet's screen on, only while this page is showing -->
+<video id="awake" muted loop autoplay playsinline aria-hidden="true" src="data:video/webm;base64,GkXfo59ChoEBQveBAULygQRC84EIQoKEd2VibUKHgQJChYECGFOAZwEAAAAAAAOpEU2bdLpNu4tTq4QVSalmU6yBoU27i1OrhBZUrmtTrIHYTbuMU6uEElTDZ1OsggElTbuMU6uEHFO7a1OsggOT7AEAAAAAAABZAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAVSalmsirXsYMPQkBNgI1MYXZmNjIuMTIuMTAxV0GNTGF2ZjYyLjEyLjEwMUSJiEDDiAAAAAAAFlSua8iuAQAAAAAAAD/XgQFzxYiTBlDyNsIn/pyBACK1nIN1bmSIgQCGhVZfVlA4g4EBI+ODhB3NZQDgkLCBELqBEJqBAlWwhFW5gQESVMNn/HNzoGPAgGfImkWjh0VOQ09ERVJEh41MYXZmNjIuMTIuMTAxc3PWY8CLY8WIkwZQ8jbCJ/5nyKFFo4dFTkNPREVSRIeUTGF2YzYyLjI4LjEwMSBsaWJ2cHhnyKFFo4hEVVJBVElPTkSHkzAwOjAwOjEwLjAwMDAwMDAwMAAfQ7Z1QQ7ngQCjo4EAAIAQAgCdASoQABAAAEcIhYWIhYSIAgIADA1gAP7/q1CAo5WBAfQAsQEAARAQABgAGFgv9AAIAACjlYED6ACxAQABEBAAGAAYWC/0AAgAAKOVgQXcALEBAAEQEAAYABhYL/QACAAAo5WBB9AAsQEAARAQABgAGFgv9AAIAACjlYEJxACxAQABEBAAGAAYWC/0AAgAAKOVgQu4ALEBAAEQEAAYABhYL/QACAAAo5WBDawAsQEAARAQFGAAYWC/0AAgAACjlYEPoACxAQABEBAAGAAYWC/0AAgAAKOVgRGUALEBAAEQEAAYABhYL/QACAAAo5WBE4gAsQEAARAQABgAGFgv9AAIAAAfQ7Z1QNPnghV8o5WBAAAAsQEAARAQABgAGFgv9AAIAACjlYEB9ACxAQABEBAAGAAYWC/0AAgAAKOVgQPoALEBAAEQEAAYABhYL/QACAAAo5WBBdwAsQEAARAQABgAGFgv9AAIAACjlYEH0ACxAQABEBAAGAAYWC/0AAgAAKOVgQnEALEBAAEQEAAYABhYL/QACAAAo5WBC7gAsQEAARAQABgAGFgv9AAIAACjlYENrACxAQABEBAUYABhYL/QACAAAKOVgQ+gALEBAAEQEAAYABhYL/QACAAAHFO7a5G7j7OBALeK94EB8YIBpvCBAw=="></video>
 <script src="timetable.js"></script>
 <script src="logic.js"></script>
 <script>
@@ -137,7 +142,7 @@ var HADITH = [13, 2072, 2320, 5027, 6114, 6405, 6406, 6412, 6464, 7376]; // Sahi
 
 function load(k) { try { return JSON.parse(localStorage.getItem(k)) || {}; } catch (e) { return {}; } }
 var S = load(KEY);
-S.prayed = S.prayed || {}; S.texts = S.texts || {}; S.adj = S.adj || 0; S.list = S.list || 'priorities';
+S.prayed = S.prayed || {}; S.texts = S.texts || {}; S.adj = S.adj || 0; S.list = S.list || 'priorities'; S.mithl = S.mithl === 2 ? 2 : 1; setMithl(S.mithl);
 if (!S.priorities) { // first run: bring over anything the old version held, minus its sample entries
   var old = load('wallDashboard.v1');
   S.priorities = (old.todos || []).filter(function (t) { return t && !t.done && ['Walk the dog', 'Water plants'].indexOf(t.text) < 0; }).slice(0, 3);
@@ -149,7 +154,7 @@ function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e
 // The kiosk browser can keep an older copy of this page alive; take its changes instead of overwriting them.
 window.addEventListener('storage', function (e) {
   if (e.key !== KEY || !e.newValue || document.activeElement.tagName === 'INPUT') return;
-  S = load(KEY); renderPlan(); renderPrayers(Date.now()); renderTime(Date.now());
+  S = load(KEY); setMithl(S.mithl); renderPlan(); renderPrayers(Date.now()); renderTime(Date.now());
 });
 
 function set(id, text) { if ($(id).textContent !== text) $(id).textContent = text; }
@@ -180,19 +185,22 @@ function renderPrayers(now) {
     var b = el('button', 'card p' + (i === p.current ? ' now' : '') + (done[i] ? ' done' : ''));
     var ar = el('span', 'ar', pr.ar); ar.lang = 'ar';
     b.appendChild(ar);
-    if (i === 2) {
-      var two = el('span', 'two');
-      [at, asrMithl2(p.day)].forEach(function (x, k) { var t = el('span', 't', fmt(x)); t.appendChild(el('small', '', 'Mithl ' + (k + 1))); two.appendChild(t); });
-      b.appendChild(two);
-    } else b.appendChild(el('span', 't', fmt(at)));
-    b.appendChild(el('span', 'en', pr.en + (done[i] ? ' ✓' : '')));
+    b.appendChild(el('span', 't', fmt(at)));
+    b.appendChild(el('span', 'en', i === 2 ? '\u00a0' : pr.en + (done[i] ? ' ✓' : '')));
     b.setAttribute('aria-pressed', !!done[i]);
+    b.setAttribute('aria-label', pr.en + ' ' + fmt(at));
     b.onclick = function () {
       if (Date.now() < p.starts[i]) return; // not due yet
       var d = S.prayed[p.day] = S.prayed[p.day] || {};
       d[i] = !d[i]; save(); renderPrayers(Date.now());
     };
-    box.appendChild(b);
+    if (i !== 2) { box.appendChild(b); return; }
+    // Asr: the tile marks it prayed, its label switches mithl
+    var wrap = el('div', 'asr'), sw = el('button', 'switch');
+    sw.appendChild(el('span', '', 'Asr' + (done[i] ? ' ✓' : '') + ' ')); sw.appendChild(el('b', '', 'Mithl ' + S.mithl));
+    sw.setAttribute('aria-label', 'Showing mithl ' + S.mithl + '. Tap to switch');
+    sw.onclick = function () { S.mithl = 3 - S.mithl; setMithl(S.mithl); save(); renderPrayers(Date.now()); renderTime(Date.now()); };
+    wrap.appendChild(b); wrap.appendChild(sw); box.appendChild(wrap);
   });
 }
 
@@ -307,6 +315,7 @@ var tick = safe(function () {
   var now = Date.now(), m = Math.floor(now / MIN);
   set('sec', ('0' + Math.floor(now / 1000) % 60).slice(-2));
   if (m === lastMin) return;
+  if ($('awake').paused) { var play = $('awake').play(); if (play) play.catch(function (e) { console.warn('awake', e.message); }); }
   lastMin = m; renderTime(now);
   var p = prayerState(now), k = p.day + ':' + p.current;
   if (k !== lastPrayer) { renderPrayers(now); lastPrayer = k; }

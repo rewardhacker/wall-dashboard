@@ -42,7 +42,9 @@ a.deepEqual(card('2027-01-01T10:00:00Z'), ['Jumu’ah', '12:25', 'Read Surah al-
 a.equal(card('2027-01-01T12:30:00Z')[0], 'Asr'); a.equal(card('2027-01-01T07:00:00Z')[2], 'Fajr ends at sunrise, 08:03');
 a.equal(L.fmt(L.jumuahAt(day('2027-07-02'))), '13:10');
 for (let t = at('2026-12-27T00:00:00Z'); t < at('2028-01-05T00:00:00Z'); t += 13 * 6e4) { const c = L.nextCard(t, 0); a(c.at > t && c.from <= t, new Date(t).toISOString()); c.notes.forEach(n => a(n.length < 46, n)); }
-const m2 = s => L.fmt(L.asrMithl2(day(s)));
-L.TIMES.forEach((r, i) => { const d = day('2027-01-01') + i * 864e5, g = (L.asrMithl2(d) - d) / 6e4 - r[3]; a(g >= 30 && g <= 75 && r[3] + g < r[4], 'mithl 2, day ' + i); });
-a.equal(m2('2027-01-02'), '14:18'); a.equal(m2('2027-06-21'), '18:42');
+L.TIMES.forEach((r, i) => { const d = day('2027-01-01') + i * 864e5, g = L.asrGap(d) / 6e4; a(g >= 30 && g <= 75 && r[3] + g < r[4], 'mithl 2, day ' + i); });
+L.setMithl(2);
+a.deepEqual(show('2027-01-02T14:00:00Z').slice(0, 3), [1, 2, '14:18']); a.deepEqual(card('2027-01-02T14:00:00Z'), ['Asr', '14:18']); // still Zuhr until mithl 2
+a.deepEqual(show('2027-06-21T17:45:00Z').slice(0, 2), [2, 3]); a.equal(show('2027-06-21T12:30:00Z')[2], '18:42');
+L.setMithl(1); a.equal(show('2027-01-02T14:00:00Z')[0], 2);
 console.log('all checks passed');
