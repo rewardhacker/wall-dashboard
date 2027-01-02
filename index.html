@@ -43,8 +43,8 @@ button, [role=button] { cursor:pointer; -webkit-tap-highlight-color:transparent;
 .p .ar { display:block; font-size:28px; line-height:1.4; }
 .p .t { display:block; font-size:42px; font-weight:700; line-height:1.05; padding-top:4px; }
 .asr { position:relative; display:grid; min-width:0; min-height:0; }
-.switch { position:absolute; left:0; width:100%; bottom:0; height:52px; padding-top:2px; font-size:19px; color:var(--dim); white-space:nowrap; } /* tall tap area, sits over the label line */
-.switch b { display:inline-block; line-height:1.1; font-weight:400; border:1px solid var(--dim); border-radius:12px; padding:0 9px; }
+.switch { position:absolute; left:0; width:100%; bottom:0; height:52px; padding-bottom:6px; font-size:19px; color:var(--dim); white-space:nowrap; } /* tall tap area, sits over the label line */
+.switch b { display:inline-block; line-height:16px; font-weight:400; border:1px solid var(--dim); border-radius:12px; padding:6px 10px 0; } /* Amiri sits high in its line; the top padding centres it */
 .p.done + .switch { color:var(--ok); }
 .p .en { display:block; font-size:19px; color:var(--dim); }
 .p.now { border-color:var(--gold); box-shadow:inset 0 0 0 1px var(--gold); }
@@ -83,7 +83,7 @@ button, [role=button] { cursor:pointer; -webkit-tap-highlight-color:transparent;
   .clock { font-size:84px; }
   .low { grid-template-columns:minmax(0,1fr); }
   .p .t { font-size:34px; }
-  .switch { padding-top:12px; }
+  .switch { padding:14px 0 0; }
   .switch span { display:none; }
   .verse { height:320px; }
 }
