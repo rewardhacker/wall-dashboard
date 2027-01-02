@@ -43,7 +43,7 @@ button, [role=button] { cursor:pointer; -webkit-tap-highlight-color:transparent;
 .p .ar { display:block; font-size:28px; line-height:1.4; }
 .p .t { display:block; font-size:42px; font-weight:700; line-height:1.05; padding-top:4px; }
 .asr { position:relative; display:grid; min-width:0; min-height:0; }
-.switch { position:absolute; left:0; right:0; bottom:0; height:52px; padding-top:2px; font-size:19px; color:var(--dim); white-space:nowrap; } /* tall tap area, sits over the label line */
+.switch { position:absolute; left:0; width:100%; bottom:0; height:52px; padding-top:2px; font-size:19px; color:var(--dim); white-space:nowrap; } /* tall tap area, sits over the label line */
 .switch b { display:inline-block; line-height:1.1; font-weight:400; border:1px solid var(--dim); border-radius:12px; padding:0 9px; }
 .p.done + .switch { color:var(--ok); }
 .p .en { display:block; font-size:19px; color:var(--dim); }
@@ -94,7 +94,7 @@ button, [role=button] { cursor:pointer; -webkit-tap-highlight-color:transparent;
   .greg, .weather { font-size:16px; white-space:normal; }
   .prayers { grid-template-columns:minmax(0,1fr); }
   .p { display:grid; grid-template-columns:1fr 1fr 1fr; align-items:center; min-height:56px; padding:0 14px; }
-  .switch { left:66%; height:auto; top:0; padding:0; }
+  .switch { left:66%; width:34%; height:auto; top:0; padding:0; }
   .p .t { font-size:30px; }
 }
 </style>
