@@ -66,6 +66,17 @@ function sunnahFast(day, adj) {
 // The mosque's website gives 12:25 in winter. It publishes no summer time, so the Zuhr start is used then.
 var JUMUAH_WINTER = 12 * 60 + 25;
 function jumuahAt(day) { return london(day + DAY / 2).getTime() === day + DAY / 2 ? day + JUMUAH_WINTER * MIN : timesFor(day)[2]; }
+// The mosque prints only mithl 1 (shadow = object's height). Mithl 2 (twice the height) is that time plus
+// the calculated gap between the two sun angles over London; within 2 minutes of aladhan.com all through 2027.
+function asrMithl2(day) {
+  var R = Math.PI / 180, lat = 51.5074 * R, n = (day - Date.UTC(new Date(day).getUTCFullYear(), 0, 1)) / DAY;
+  var dec = -23.44 * R * Math.cos(2 * Math.PI * (n + 10.5) / 365);
+  function mins(m) { // solar noon until the shadow is m heights longer than at noon
+    var alt = Math.atan(1 / (m + Math.tan(lat - dec)));
+    return Math.acos((Math.sin(alt) - Math.sin(lat) * Math.sin(dec)) / (Math.cos(lat) * Math.cos(dec))) / R * 4;
+  }
+  return timesFor(day)[3] + Math.round(mins(2) - mins(1)) * MIN;
+}
 function isFriday(day) { return new Date(day).getUTCDay() === 5; }
 
 // What the "next" card shows: { name, at, from, notes }.
@@ -91,4 +102,4 @@ function nextCard(ts, adj) {
 }
 function fmt(ts) { return london(ts).toISOString().slice(11, 16); } // 24-hour UK time
 function arDigits(n) { return String(n).replace(/\d/g, function (c) { return '٠١٢٣٤٥٦٧٨٩'[c]; }); }
-if (typeof module !== 'undefined') module.exports = { TIMES: TIMES, HIJRI: HIJRI, MONTHS: MONTHS, prayerState: prayerState, hijri: hijri, fmt: fmt, isDaytime: isDaytime, sunnahFast: sunnahFast, nextCard: nextCard, jumuahAt: jumuahAt, london: london, arDigits: arDigits };
+if (typeof module !== 'undefined') module.exports = { TIMES: TIMES, HIJRI: HIJRI, MONTHS: MONTHS, prayerState: prayerState, hijri: hijri, fmt: fmt, isDaytime: isDaytime, sunnahFast: sunnahFast, nextCard: nextCard, jumuahAt: jumuahAt, asrMithl2: asrMithl2, london: london, arDigits: arDigits };

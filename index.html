@@ -41,6 +41,9 @@ button, [role=button] { cursor:pointer; -webkit-tap-highlight-color:transparent;
 .p { text-align:center; padding:4px 6px; }
 .p .ar { display:block; font-size:28px; line-height:1.4; }
 .p .t { display:block; font-size:42px; font-weight:700; line-height:1.05; padding-top:4px; }
+.two { display:flex; justify-content:space-around; }
+.two .t { font-size:33px; line-height:1; }
+.two small { display:block; font-size:16px; line-height:1.1; font-weight:400; color:var(--dim); }
 .p .en { display:block; font-size:19px; color:var(--dim); }
 .p.now { border-color:var(--gold); box-shadow:inset 0 0 0 1px var(--gold); }
 .p.now .ar { color:var(--gold); }
@@ -78,6 +81,8 @@ button, [role=button] { cursor:pointer; -webkit-tap-highlight-color:transparent;
   .clock { font-size:84px; }
   .low { grid-template-columns:minmax(0,1fr); }
   .p .t { font-size:34px; }
+  .two { display:block; }
+  .two .t { font-size:28px; }
   .verse { height:320px; }
 }
 @media (max-width:560px) {
@@ -174,7 +179,12 @@ function renderPrayers(now) {
     if (i === 1 && isFriday(p.day)) { pr = { en: 'Jumu’ah', ar: 'الجمعة' }; at = jumuahAt(p.day); }
     var b = el('button', 'card p' + (i === p.current ? ' now' : '') + (done[i] ? ' done' : ''));
     var ar = el('span', 'ar', pr.ar); ar.lang = 'ar';
-    b.appendChild(ar); b.appendChild(el('span', 't', fmt(at)));
+    b.appendChild(ar);
+    if (i === 2) {
+      var two = el('span', 'two');
+      [at, asrMithl2(p.day)].forEach(function (x, k) { var t = el('span', 't', fmt(x)); t.appendChild(el('small', '', 'Mithl ' + (k + 1))); two.appendChild(t); });
+      b.appendChild(two);
+    } else b.appendChild(el('span', 't', fmt(at)));
     b.appendChild(el('span', 'en', pr.en + (done[i] ? ' ✓' : '')));
     b.setAttribute('aria-pressed', !!done[i]);
     b.onclick = function () {
